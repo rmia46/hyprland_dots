@@ -7,9 +7,9 @@ return {
     kbShowPanels        = "SUPER + ALT + k",
     kbCommunicationWs   = "SUPER + ALT + d",
 
-    -- Zero unnecessary outer gaps so windows use maximum space
-    workspaceGaps       = 0,
-    windowGapsIn        = 2,
-    windowGapsOut       = 2,
-    singleWindowGapsOut = 0,
+    -- Reduced gaps/padding for more screen real estate
+    workspaceGaps       = 6,
+    windowGapsIn        = 3,
+    windowGapsOut       = 4,
+    singleWindowGapsOut = 6,
 }
