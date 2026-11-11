@@ -164,8 +164,8 @@ hl.bind("SUPER + ALT + j", hl.dsp.window.move({ direction = "down" }))
 
 -- Fast and robust screenshot keybindings
 local screenshot_bin = os.getenv("HOME") .. "/.local/bin/take-screenshot"
-create_bind({ "Print", "SUPER + F11" }, hl.dsp.exec_cmd(screenshot_bin .. " full"))
-create_bind({ "SUPER + SHIFT + s", "SUPER + SHIFT + F11" }, hl.dsp.exec_cmd(screenshot_bin .. " region"))
+create_bind({ "Print", "SUPER + backslash", "SUPER + F11" }, hl.dsp.exec_cmd(screenshot_bin .. " full"))
+create_bind({ "SUPER + SHIFT + backslash", "SUPER + SHIFT + s", "SUPER + SHIFT + F11" }, hl.dsp.exec_cmd(screenshot_bin .. " region"))
 
 -- Crisp rendering for fractional scaling
 hl.config({

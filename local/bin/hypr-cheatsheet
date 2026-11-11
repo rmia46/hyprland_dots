@@ -35,8 +35,8 @@ Vim-Style Window Focus & Swaps:
   Super + Ctrl + Alt + H/L   -> Swap Window Left / Right
 
 Screenshots & Recording:
-  Super + F11 / Print        -> Fullscreen Screenshot
-  Super + Shift + S / F11    -> Interactive Freeze & Snip
+  Super + \ / Print          -> Fullscreen Screenshot (Saved & Copied)
+  Super + Shift + \ / S      -> Interactive Freeze & Snip (Saved & Copied)
   Super + Shift + C          -> Color Picker (Eyedropper)
 
 Launcher & System:
