@@ -12,7 +12,9 @@
     },
     "bar": {
         "workspaces": {
-            "displayType": "Icons"
+            "displayType": "Icons",
+            "activeTrail": false,
+            "occupiedBg": false
         }
     }
 }
