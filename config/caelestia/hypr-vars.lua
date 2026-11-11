@@ -10,6 +10,8 @@ return {
     kbRestoreLock       = "CTRL + ALT + Escape",
     kbShowPanels        = "SUPER + ALT + k",
     kbCommunicationWs   = "SUPER + ALT + d",
+    kbScreenshot        = { "Print", "SUPER + F11" },
+    kbScreenshotFreeze  = { "SUPER + SHIFT + S", "SUPER + SHIFT + F11" },
 
     -- Minimal gaps across all windows and edges
     workspaceGaps       = 10,

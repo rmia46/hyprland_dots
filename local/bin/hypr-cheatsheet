@@ -34,6 +34,11 @@ Vim-Style Window Focus & Swaps:
   Super + H / J / K / L      -> Focus Window (Left / Down / Up / Right)
   Super + Ctrl + Alt + H/L   -> Swap Window Left / Right
 
+Screenshots & Recording:
+  Super + F11 / Print        -> Fullscreen Screenshot
+  Super + Shift + S / F11    -> Interactive Freeze & Snip
+  Super + Shift + C          -> Color Picker (Eyedropper)
+
 Launcher & System:
   Super (tap alone)          -> Caelestia App Launcher & Runner
   Super + V                  -> Clipboard History
