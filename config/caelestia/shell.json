@@ -9,5 +9,11 @@
     },
     "services": {
         "clockFormat": "TwentyFourHour"
+    },
+    "sidebar": {
+        "showOnHover": true
+    },
+    "launcher": {
+        "showOnHover": true
     }
 }
