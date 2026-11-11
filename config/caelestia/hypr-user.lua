@@ -97,3 +97,13 @@ hl.bind("SUPER + CTRL + ALT + h", hl.dsp.window.move({ direction = "left" }))
 hl.bind("SUPER + CTRL + ALT + l", hl.dsp.window.move({ direction = "right" }))
 hl.bind("SUPER + ALT + k", hl.dsp.window.move({ direction = "up" }))
 hl.bind("SUPER + ALT + j", hl.dsp.window.move({ direction = "down" }))
+
+-- Crisp rendering for fractional scaling
+hl.config({
+    xwayland = {
+        force_zero_scaling = true,
+    },
+    misc = {
+        font_family = "Sans",
+    }
+})
