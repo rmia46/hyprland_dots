@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+# Check AC status (1 = AC plugged in, 0 = on battery)
+AC_ONLINE=1
+if [ -f /sys/class/power_supply/ACAD/online ]; then
+    AC_ONLINE=$(cat /sys/class/power_supply/ACAD/online)
+fi
+
+if [ "$AC_ONLINE" -eq 1 ]; then
+    # Plugged in -> Balanced profile, 165Hz
+    powerprofilesctl set balanced 2>/dev/null || true
+else
+    # On Battery -> Power-saver profile, 60Hz
+    powerprofilesctl set power-saver 2>/dev/null || true
+fi
+
+# Reload hyprland so monitor.lua immediately applies the matching refresh rate
+if command -v hyprctl &>/dev/null; then
+    hyprctl reload &>/dev/null || true
+fi
