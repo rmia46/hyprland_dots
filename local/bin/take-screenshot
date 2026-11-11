@@ -5,15 +5,29 @@ mkdir -p "$TARGET_DIR"
 
 FILENAME="$TARGET_DIR/Screenshot_$(date +'%Y-%m-%d_%H-%M-%S').png"
 
+notify_user() {
+    local title="$1"
+    local desc="$2"
+    # Call Caelestia's built-in OSD toaster banner
+    qs ipc -c caelestia call toaster success "$title" "$desc" "camera-photo-symbolic" 2>/dev/null
+    # Also send to standard notification center
+    notify-send -a "caelestia-cli" -i "$FILENAME" "$title" "$desc" 2>/dev/null
+}
+
 case "$1" in
     region)
-        # Freeze / selection snip using grim + slurp
         GEOM=$(slurp)
         if [ -n "$GEOM" ]; then
-            grim -g "$GEOM" "$FILENAME" && wl-copy < "$FILENAME" && notify-send -a "Screenshot" -i "$FILENAME" "Screenshot Captured" "Saved to Pictures/Screenshots and copied to clipboard."
+            if grim -g "$GEOM" "$FILENAME"; then
+                wl-copy < "$FILENAME"
+                notify_user "Screenshot Captured" "Saved to Pictures/Screenshots and copied to clipboard."
+            fi
         fi
         ;;
     full|*)
-        grim "$FILENAME" && wl-copy < "$FILENAME" && notify-send -a "Screenshot" -i "$FILENAME" "Fullscreen Captured" "Saved to Pictures/Screenshots and copied to clipboard."
+        if grim "$FILENAME"; then
+            wl-copy < "$FILENAME"
+            notify_user "Fullscreen Captured" "Saved to Pictures/Screenshots and copied to clipboard."
+        fi
         ;;
 esac
