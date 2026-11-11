@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+import dbus
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+import subprocess
+import os
+from urllib.parse import unquote, urlparse
+
+def on_share_received(url):
+    try:
+        parsed = urlparse(str(url))
+        path = unquote(parsed.path)
+        filename = os.path.basename(path)
+        
+        # Send native notification via notify-send
+        subprocess.Popen([
+            "notify-send",
+            "-a", "KDE Connect",
+            "-i", "kdeconnect",
+            "File Received",
+            f"Received: {filename}\nSaved to Downloads",
+            "-h", f"STRING:image-path:{path}"
+        ])
+    except Exception as e:
+        print("Error handling share:", e)
+
+def main():
+    DBusGMainLoop(set_as_default=True)
+    bus = dbus.SessionBus()
+    
+    # Listen to any device's shareReceived signal
+    bus.add_signal_receiver(
+        on_share_received,
+        signal_name="shareReceived",
+        dbus_interface="org.kde.kdeconnect.device.share"
+    )
+    
+    loop = GLib.MainLoop()
+    loop.run()
+
+if __name__ == "__main__":
+    main()
