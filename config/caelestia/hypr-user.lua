@@ -30,13 +30,44 @@ hl.bind("SUPER + ALT + h", hl.dsp.window.move({ workspace = "-1", follow = false
 hl.bind("SUPER + SHIFT + l", hl.dsp.window.move({ workspace = "+1", follow = true }))
 hl.bind("SUPER + SHIFT + h", hl.dsp.window.move({ workspace = "-1", follow = true }))
 
--- Cycle ONLY through non-empty active workspaces (skips empty ones)
+-- Modern MRU Workspace Cycling (Super + Tab / Super + Shift + Tab)
+-- Pressing once toggles between the last 2 workspaces; repeated presses cycle through older ones
+local cycle_session = {
+    active = false,
+    last_press = 0,
+    index = 1,
+    order = {},
+}
+
+local function get_uptime()
+    local f = io.open("/proc/uptime", "r")
+    if not f then return os.time() end
+    local val = f:read("*number")
+    f:close()
+    return val or os.time()
+end
+
+local function read_mru_history()
+    local xdg = os.getenv("XDG_RUNTIME_DIR") or "/run/user/1000"
+    local f = io.open(xdg .. "/hypr-workspace-mru", "r")
+    if not f then return {} end
+    local list = {}
+    for line in f:lines() do
+        local id = tonumber(line)
+        if id and id > 0 and id ~= 99 then
+            table.insert(list, id)
+        end
+    end
+    f:close()
+    return list
+end
+
 local function cycle_active_workspaces(step)
     local raw_ws = hl.get_workspaces()
     local non_empty = {}
 
     for _, ws in ipairs(raw_ws) do
-        if ws.id and ws.id > 0 and ws.windows and ws.windows > 0 then
+        if ws.id and ws.id > 0 and ws.id ~= 99 and ws.windows and ws.windows > 0 then
             table.insert(non_empty, ws.id)
         end
     end
@@ -47,21 +78,54 @@ local function cycle_active_workspaces(step)
         return
     end
 
-    table.sort(non_empty)
+    local now = get_uptime()
+    local timeout = 1.0
 
-    local mon = hl.get_active_monitor()
-    local cur = (mon and mon.active_workspace and mon.active_workspace.id) or 1
+    if not cycle_session.active or (now - cycle_session.last_press > timeout) then
+        -- Start new cycling session from MRU history
+        local raw_mru = read_mru_history()
+        local mon = hl.get_active_monitor()
+        local cur = (mon and mon.active_workspace and mon.active_workspace.id) or 1
 
-    local cur_idx = 1
-    for idx, id in ipairs(non_empty) do
-        if id == cur then
-            cur_idx = idx
-            break
+        local order = {}
+        local seen = {}
+
+        -- Ensure current workspace is first in MRU order
+        table.insert(order, cur)
+        seen[cur] = true
+
+        for _, id in ipairs(raw_mru) do
+            for _, ne_id in ipairs(non_empty) do
+                if id == ne_id and not seen[id] then
+                    table.insert(order, id)
+                    seen[id] = true
+                    break
+                end
+            end
         end
+
+        for _, ne_id in ipairs(non_empty) do
+            if not seen[ne_id] then
+                table.insert(order, ne_id)
+                seen[ne_id] = true
+            end
+        end
+
+        cycle_session.active = true
+        cycle_session.order = order
+        -- Single press targets index 2 (the most recently used previous workspace)
+        cycle_session.index = 2
+    else
+        -- Continued quick presses: advance through older workspaces
+        local n = #cycle_session.order
+        cycle_session.index = ((cycle_session.index - 1 + step) % n + n) % n + 1
     end
 
-    local next_idx = ((cur_idx - 1 + step) % #non_empty + #non_empty) % #non_empty + 1
-    hl.dispatch(hl.dsp.focus({ workspace = non_empty[next_idx] }))
+    cycle_session.last_press = now
+    local target = cycle_session.order[cycle_session.index]
+    if target then
+        hl.dispatch(hl.dsp.focus({ workspace = target }))
+    end
 end
 
 hl.bind("SUPER + Tab", function() cycle_active_workspaces(1) end)
