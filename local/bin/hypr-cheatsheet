@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+CHEATSHEET=$(cat << 'CHEATS'
+Apps:
+  Super + Enter / Super + T   -> Terminal (foot)
+  Super + W                  -> Browser (Firefox)
+  Super + E                  -> File Manager (Thunar/Dolphin)
+  Super + C                  -> Editor (Codium)
+  Super + Alt + D            -> Discord / Communication Workspace
+  Ctrl + Alt + V             -> Audio Volume Control
+
+Workspaces Navigation:
+  Super + Alt + L            -> Go to RIGHT Workspace (+1)
+  Super + Alt + H            -> Go to LEFT Workspace (-1)
+  Super + Tab                -> Next Active Workspace (+1)
+  Super + Shift + Tab        -> Previous Active Workspace (-1)
+  Ctrl + Super + L           -> Move window RIGHT & follow
+  Ctrl + Super + H           -> Move window LEFT & follow
+  Super + Shift + L          -> Move window RIGHT silently
+  Super + Shift + H          -> Move window LEFT silently
+  Super + 1..9               -> Switch to Workspace 1-9
+  Super + Shift + 1..9       -> Move Window to Workspace (Silent)
+  Super + Alt + 1..9         -> Move Window to Workspace & Follow
+  Super + S                  -> Scratchpad (Special Workspace)
+  Super + MouseWheel         -> Cycle Workspaces
+
+Desktop Peek & Windows:
+  Super + D                  -> Peek at Desktop (Hide/Show all windows)
+  Escape (while peeking)     -> Restore Windows
+  Super + Q                  -> Close Window
+  Super + F                  -> Fullscreen Toggle
+  Super + Alt + Space        -> Floating Toggle
+  Super + P                  -> Pin Window (Always on Top)
+
+Vim-Style Focus & Moves:
+  Super + H / J / K / L      -> Focus Window (Left / Down / Up / Right)
+  Super + Ctrl + Alt + H/L   -> Swap Window Left / Right
+
+Launcher & System:
+  Super (tap alone)          -> Caelestia App Launcher & Runner
+  Super + V                  -> Clipboard History
+  Super + .                  -> Emoji Picker
+  Super + N                  -> Sidebar & Notification Center
+  Super + Alt + K            -> Toggle All Caelestia Panels
+  Super + Escape / Ctrl+Alt+L-> Lock Screen
+  Ctrl + Alt + Del           -> Power & Session Menu
+  Ctrl + Super + Alt + R     -> Reload Hyprland & Shell
+  Super + / or Super + F1    -> This Cheatsheet
+CHEATS
+)
+
+echo "$CHEATSHEET" | fuzzel -d -p "⌨ Cheatsheet > " --width 54 --lines 28
