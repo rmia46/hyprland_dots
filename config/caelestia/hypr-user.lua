@@ -107,3 +107,9 @@ hl.config({
         font_family = "Sans",
     }
 })
+
+-- Application Scaling: Scale apps to 1.2 while keeping panels at 1.0
+hl.set_env("QT_SCALE_FACTOR", "1.2")
+hl.set_env("GDK_SCALE", "1")
+hl.set_env("GDK_DPI_SCALE", "1.2")
+hl.set_env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
