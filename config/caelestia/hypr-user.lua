@@ -17,18 +17,18 @@ end
 
 create_bind({ "SUPER + slash", "SUPER + F1" }, hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-cheatsheet"))
 
--- Vim-style Workspace Moving (Window to Left/Right Workspace)
--- Ctrl + Super + L / H: Move window and follow
-hl.bind("CTRL + SUPER + l", hl.dsp.window.move({ workspace = "+1" }))
-hl.bind("CTRL + SUPER + h", hl.dsp.window.move({ workspace = "-1" }))
+-- Vim-style Workspace Navigation & Window Moving:
+-- Ctrl + Super + L / H: Workspace change (Go to Right / Left Workspace)
+hl.bind("CTRL + SUPER + l", hl.dsp.focus({ workspace = "+1" }))
+hl.bind("CTRL + SUPER + h", hl.dsp.focus({ workspace = "-1" }))
 
--- Super + Shift + L / H: Move window silently (follow = false)
-hl.bind("SUPER + SHIFT + l", hl.dsp.window.move({ workspace = "+1", follow = false }))
-hl.bind("SUPER + SHIFT + h", hl.dsp.window.move({ workspace = "-1", follow = false }))
+-- Alt + Super + L / H: Silent move window to Right / Left Workspace
+hl.bind("SUPER + ALT + l", hl.dsp.window.move({ workspace = "+1", follow = false }))
+hl.bind("SUPER + ALT + h", hl.dsp.window.move({ workspace = "-1", follow = false }))
 
--- Super + Alt + L / H: Go to Right / Left Workspace
-hl.bind("SUPER + ALT + l", hl.dsp.focus({ workspace = "+1" }))
-hl.bind("SUPER + ALT + h", hl.dsp.focus({ workspace = "-1" }))
+-- Shift + Super + L / H: Move window with follow to Right / Left Workspace
+hl.bind("SUPER + SHIFT + l", hl.dsp.window.move({ workspace = "+1", follow = true }))
+hl.bind("SUPER + SHIFT + h", hl.dsp.window.move({ workspace = "-1", follow = true }))
 
 -- Cycle ONLY through non-empty active workspaces (skips empty ones)
 local function cycle_active_workspaces(step)

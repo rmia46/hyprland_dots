@@ -9,15 +9,14 @@ Apps:
   Super + Alt + D            -> Discord / Communication Workspace
   Ctrl + Alt + V             -> Audio Volume Control
 
-Workspaces Navigation:
-  Super + Alt + L            -> Go to RIGHT Workspace (+1)
-  Super + Alt + H            -> Go to LEFT Workspace (-1)
+Vim Workspace Navigation & Moves:
+  Ctrl + Super + L / H       -> Switch to RIGHT / LEFT Workspace (+1 / -1)
+  Alt + Super + L / H        -> SILENT Move window to RIGHT / LEFT Workspace
+  Shift + Super + L / H      -> Move window to RIGHT / LEFT Workspace & FOLLOW
+
+Active Workspace Cycling:
   Super + Tab                -> Next Active Workspace (+1)
   Super + Shift + Tab        -> Previous Active Workspace (-1)
-  Ctrl + Super + L           -> Move window RIGHT & follow
-  Ctrl + Super + H           -> Move window LEFT & follow
-  Super + Shift + L          -> Move window RIGHT silently
-  Super + Shift + H          -> Move window LEFT silently
   Super + 1..9               -> Switch to Workspace 1-9
   Super + Shift + 1..9       -> Move Window to Workspace (Silent)
   Super + Alt + 1..9         -> Move Window to Workspace & Follow
@@ -25,14 +24,13 @@ Workspaces Navigation:
   Super + MouseWheel         -> Cycle Workspaces
 
 Desktop Peek & Windows:
-  Super + D                  -> Peek at Desktop (Hide/Show all windows)
-  Escape (while peeking)     -> Restore Windows
+  Super + D                  -> Peek at Desktop (Toggle clean desktop)
   Super + Q                  -> Close Window
   Super + F                  -> Fullscreen Toggle
   Super + Alt + Space        -> Floating Toggle
   Super + P                  -> Pin Window (Always on Top)
 
-Vim-Style Focus & Moves:
+Vim-Style Window Focus & Swaps:
   Super + H / J / K / L      -> Focus Window (Left / Down / Up / Right)
   Super + Ctrl + Alt + H/L   -> Swap Window Left / Right
 
@@ -49,4 +47,4 @@ Launcher & System:
 CHEATS
 )
 
-echo "$CHEATSHEET" | fuzzel -d -p "⌨ Cheatsheet > " --width 54 --lines 28
+echo "$CHEATSHEET" | fuzzel -d -p "⌨ Cheatsheet > " --width 56 --lines 28
