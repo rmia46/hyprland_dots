@@ -4,7 +4,7 @@ CHEATSHEET=$(cat << 'CHEATS'
 Apps:
   Super + Enter / Super + T   -> Terminal (foot)
   Super + W                  -> Browser (Firefox)
-  Super + E                  -> File Manager (Thunar/Dolphin)
+  Super + E                  -> File Manager (Dolphin)
   Super + C                  -> Editor (Codium)
   Super + Alt + D            -> Discord / Communication Workspace
   Ctrl + Alt + V             -> Audio Volume Control
