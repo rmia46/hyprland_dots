@@ -67,7 +67,7 @@ end
 hl.bind("SUPER + Tab", function() cycle_active_workspaces(1) end)
 hl.bind("SUPER + SHIFT + Tab", function() cycle_active_workspaces(-1) end)
 
--- Desktop Peek Toggle (Switches to clean workspace 99 and back)
+-- Desktop Peek Toggle (Super + D only, leaves Escape untouched for apps)
 local saved_prev_ws = nil
 
 local function toggle_desktop_peek()
@@ -75,25 +75,16 @@ local function toggle_desktop_peek()
     local cur = mon and mon.active_workspace and mon.active_workspace.id
 
     if cur == 99 then
-        -- Return to previous workspace
         local target = saved_prev_ws or 1
         saved_prev_ws = nil
         hl.dispatch(hl.dsp.focus({ workspace = target }))
     else
         saved_prev_ws = cur or 1
-        -- Switch to blank workspace 99 (peek desktop)
         hl.dispatch(hl.dsp.focus({ workspace = 99 }))
     end
 end
 
 hl.bind("SUPER + d", toggle_desktop_peek)
-hl.bind("Escape", function()
-    local mon = hl.get_active_monitor()
-    local cur = mon and mon.active_workspace and mon.active_workspace.id
-    if cur == 99 then
-        toggle_desktop_peek()
-    end
-end)
 
 -- Vim-style Directional Focus (Super + H/J/K/L)
 hl.bind("SUPER + h", hl.dsp.focus({ direction = "left" }))
