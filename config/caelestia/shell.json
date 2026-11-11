@@ -16,5 +16,8 @@
             "activeTrail": false,
             "occupiedBg": false
         }
+    },
+    "border": {
+        "thickness": 0
     }
 }
