@@ -9,12 +9,5 @@
     },
     "services": {
         "clockFormat": "TwentyFourHour"
-    },
-    "bar": {
-        "workspaces": {
-            "displayType": "Icons",
-            "activeTrail": false,
-            "occupiedBg": false
-        }
     }
 }
