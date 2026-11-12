@@ -20,6 +20,6 @@ return {
     singleWindowGapsOut = 6,
 
     -- Cursor theme
-    cursorTheme         = "Adwaita",
+    cursorTheme         = "Bibata-Modern-Classic",
     cursorSize          = 24,
 }
