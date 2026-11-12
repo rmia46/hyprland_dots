@@ -180,8 +180,8 @@ hl.config({
     }
 })
 
--- Application Scaling: Keep display and GTK/shell scaling native (1.0)
-hl.env("QT_SCALE_FACTOR", "1.0")
+-- Application Scaling
+hl.env("QT_SCALE_FACTOR", "1.1")
 hl.env("GDK_SCALE", "1")
 hl.env("GDK_DPI_SCALE", "1.0")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
