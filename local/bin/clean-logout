@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Clean logout script for Hyprland under uwsm + SDDM
+# Ensure session stops gracefully and release DRM/VT back to SDDM
+if command -v uwsm &>/dev/null && [ -n "$UWSM_WAIT_VARNAMES" ]; then
+    uwsm stop
+else
+    hyprctl dispatch exit
+fi

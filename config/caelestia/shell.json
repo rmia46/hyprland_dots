@@ -15,5 +15,14 @@
     },
     "launcher": {
         "showOnHover": true
+    },
+    "session": {
+        "commands": {
+            "logout": [
+                "bash",
+                "-c",
+                "uwsm stop || hyprctl dispatch exit"
+            ]
+        }
     }
 }
