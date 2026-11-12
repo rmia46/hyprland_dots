@@ -18,4 +18,8 @@ return {
     windowGapsIn        = 3,
     windowGapsOut       = 4,
     singleWindowGapsOut = 6,
+
+    -- Cursor theme
+    cursorTheme         = "Adwaita",
+    cursorSize          = 24,
 }
