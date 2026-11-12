@@ -180,10 +180,10 @@ hl.config({
     }
 })
 
--- Application Scaling
-hl.env("QT_SCALE_FACTOR", "1.2")
+-- Application Scaling: Keep display and GTK/shell scaling native (1.0)
+hl.env("QT_SCALE_FACTOR", "1.0")
 hl.env("GDK_SCALE", "1")
-hl.env("GDK_DPI_SCALE", "1.2")
+hl.env("GDK_DPI_SCALE", "1.0")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 -- Cursor Theme
