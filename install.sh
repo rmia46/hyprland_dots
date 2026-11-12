@@ -54,6 +54,12 @@ if [ -f "$REPO_DIR/config/icons/default/index.theme" ]; then
     cp -v "$REPO_DIR/config/icons/default/index.theme" "$HOME/.local/share/icons/default/index.theme"
 fi
 
+# 6b. MIME Associations
+echo "--> Setting default application associations..."
+if [ -f "$REPO_DIR/config/mimeapps.list" ]; then
+    cp -v "$REPO_DIR/config/mimeapps.list" "$HOME/.config/mimeapps.list"
+fi
+
 # 7. Systemd User Services
 echo "--> Installing and enabling systemd user services..."
 if [ -d "$REPO_DIR/systemd/user" ]; then
