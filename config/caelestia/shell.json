@@ -24,5 +24,9 @@
                 "uwsm stop || hyprctl dispatch exit"
             ]
         }
+    },
+    "border": {
+        "thickness": 0,
+        "rounding": 0
     }
 }
