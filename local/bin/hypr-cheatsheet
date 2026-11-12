@@ -47,6 +47,7 @@ Launcher & System:
   Super + N                  -> Sidebar & Notification Center
   Super + Alt + K            -> Toggle All Caelestia Panels
   Super + Escape / Ctrl+Alt+L-> Lock Screen
+  Super + Shift + Z          -> Suspend / Sleep PC
   Ctrl + Alt + Del           -> Power & Session Menu
   Ctrl + Super + Alt + R     -> Reload Hyprland & Shell
   Super + / or Super + F1    -> This Cheatsheet

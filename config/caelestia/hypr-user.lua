@@ -1,6 +1,9 @@
 -- Screen Share Picker (Float & Pin dialog above Discord)
 hl.window_rule({ match = { class = "hyprland-share-picker" }, float = true, pin = true, center = true })
 
+-- Sleep / Suspend Keybinding: Super + Shift + Z
+hl.bind("SUPER + SHIFT + z", hl.dsp.exec_cmd("systemctl suspend"))
+
 -- User autostarts and settings for Caelestia Hyprland
 local fn = require("utils.functions")
 
