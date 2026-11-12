@@ -1,7 +1,3 @@
-function tgptm --description "Interactive tgpt session with glow markdown rendering"
-    if test (count $argv) -gt 0
-        command tgpt -w $argv | glow -s dark -
-    else
-        ~/.local/bin/tgptm
-    end
+function tgptm --description "Interactive tgpt session with live procedural markdown streaming"
+    ~/.local/bin/tgptm $argv
 end

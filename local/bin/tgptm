@@ -1,22 +1,147 @@
 #!/usr/bin/env python3
 import sys
 import subprocess
-import readline
-import signal
 import os
+import signal
+import select
+import re
+import readline
 
-# Clean exit on Ctrl+C or EOF
 def sig_handler(sig, frame):
     print("\nGoodbye!")
     sys.exit(0)
 
 signal.signal(signal.SIGINT, sig_handler)
 
-def main():
-    print("\033[1;36m╭─ tgpt interactive (glow markdown renderer)\033[0m")
-    print("\033[0;90m│ Type your prompt. Enter 'exit', 'quit', or Ctrl+D to quit.\033[0m\n")
+class StreamMarkdownRenderer:
+    def __init__(self):
+        self.in_code_block = False
+        self.code_lang = ""
 
-    extra_args = sys.argv[1:]
+    def format_inline(self, text):
+        # **bold** -> bright bold
+        text = re.sub(r'\*\*(.*?)\*\*', r'\033[1;37m\1\033[0m', text)
+        # `code` -> distinct warm tone
+        text = re.sub(r'`(.*?)`', r'\033[38;5;222m\1\033[0m', text)
+        # *italic*
+        text = re.sub(r'(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)', r'\033[3m\1\033[0m', text)
+        return text
+
+    def render_line(self, line):
+        # Handle code fences
+        if line.startswith("```"):
+            if not self.in_code_block:
+                self.in_code_block = True
+                lang = line[3:].strip()
+                title = f" [{lang}] " if lang else " Code "
+                border = "─" * 40
+                sys.stdout.write(f"\033[38;5;244m╭─{title}{border}\033[0m\n")
+            else:
+                self.in_code_block = False
+                border = "─" * 45
+                sys.stdout.write(f"\033[38;5;244m╰─{border}\033[0m\n")
+            sys.stdout.flush()
+            return
+
+        if self.in_code_block:
+            sys.stdout.write(f"\033[38;5;244m│\033[0m \033[38;5;153m{line}\033[0m\n")
+            sys.stdout.flush()
+            return
+
+        # Headers
+        if line.startswith("# "):
+            sys.stdout.write(f"\033[1;36m{line[2:]}\033[0m\n")
+        elif line.startswith("## "):
+            sys.stdout.write(f"\033[1;34m{line[3:]}\033[0m\n")
+        elif line.startswith("### "):
+            sys.stdout.write(f"\033[1;33m{line[4:]}\033[0m\n")
+        # Bullet list
+        elif re.match(r'^\s*[-*•]\s+', line):
+            indent = len(line) - len(line.lstrip())
+            content = re.sub(r'^\s*[-*•]\s+', '', line)
+            sys.stdout.write(f"{' ' * indent}\033[38;5;141m•\033[0m {self.format_inline(content)}\n")
+        # Numbered list
+        elif re.match(r'^\s*\d+\.\s+', line):
+            m = re.match(r'^(\s*)(\d+\.)\s+(.*)', line)
+            sys.stdout.write(f"{m.group(1)}\033[38;5;141m{m.group(2)}\033[0m {self.format_inline(m.group(3))}\n")
+        else:
+            sys.stdout.write(f"{self.format_inline(line)}\n")
+        sys.stdout.flush()
+
+def query_tgpt(prompt, extra_args):
+    print("\033[1;35m╭─ AI\033[0m")
+    
+    cmd = ["tgpt", "-q"] + extra_args + [prompt]
+    try:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1
+        )
+    except Exception as e:
+        print(f"\033[1;31mFailed to start tgpt: {e}\033[0m\n")
+        return
+
+    spinner = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+    idx = 0
+    line_buf = ""
+    renderer = StreamMarkdownRenderer()
+    has_started = False
+
+    try:
+        while True:
+            r, _, _ = select.select([proc.stdout], [], [], 0.08)
+            if r:
+                chunk = proc.stdout.read(1)
+                if not chunk:
+                    break
+
+                if not has_started:
+                    has_started = True
+                    # Clear spinner
+                    sys.stdout.write("\r\033[K")
+                    sys.stdout.flush()
+
+                line_buf += chunk
+                if chunk == "\n":
+                    renderer.render_line(line_buf.rstrip("\r\n"))
+                    line_buf = ""
+            else:
+                if not has_started:
+                    sys.stdout.write(f"\r\033[0;36m{spinner[idx % len(spinner)]} Thinking...\033[0m")
+                    sys.stdout.flush()
+                    idx += 1
+                elif proc.poll() is not None:
+                    break
+
+        if line_buf:
+            renderer.render_line(line_buf.rstrip("\r\n"))
+
+        proc.wait()
+        if not has_started:
+            sys.stdout.write("\r\033[K")
+            sys.stdout.flush()
+            err = proc.stderr.read()
+            if err:
+                print(f"\033[1;31m{err.strip()}\033[0m")
+
+    except KeyboardInterrupt:
+        proc.kill()
+        sys.stdout.write("\r\033[K\033[0;90m[Cancelled]\033[0m\n")
+    print()
+
+def main():
+    extra_args = []
+    # If passed a one-shot prompt from arguments
+    if len(sys.argv) > 1:
+        prompt = " ".join(sys.argv[1:])
+        query_tgpt(prompt, [])
+        return
+
+    print("\033[1;36m╭─ tgptm (real-time stream + markdown renderer)\033[0m")
+    print("\033[0;90m│ Type your prompt. Enter 'exit', 'quit', or Ctrl+D to quit.\033[0m\n")
 
     while True:
         try:
@@ -36,36 +161,7 @@ def main():
             os.system("clear")
             continue
 
-        print("\033[1;35m╭─ AI\033[0m")
-        try:
-            # Run tgpt -w with the prompt
-            tgpt_cmd = ["tgpt", "-w"] + extra_args + [prompt]
-            tgpt_proc = subprocess.Popen(
-                tgpt_cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True
-            )
-            
-            # Pipe output into glow
-            glow_proc = subprocess.Popen(
-                ["glow", "-s", "dark", "-"],
-                stdin=tgpt_proc.stdout,
-                stdout=None,
-                stderr=None
-            )
-            
-            if tgpt_proc.stdout:
-                tgpt_proc.stdout.close()
-            
-            glow_proc.communicate()
-            tgpt_proc.wait()
-            print()
-        except KeyboardInterrupt:
-            print("\n\033[0;90m[Cancelled]\033[0m\n")
-            continue
-        except Exception as e:
-            print(f"\033[1;31mError: {e}\033[0m\n")
+        query_tgpt(prompt, extra_args)
 
 if __name__ == "__main__":
     main()
