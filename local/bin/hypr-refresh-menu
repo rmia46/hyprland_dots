@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+
+# Resolve Hyprland socket & signature
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+if [ -z "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+    SIG=$(find "$XDG_RUNTIME_DIR/hypr" -maxdepth 1 -mindepth 1 -type d -name "*_*" -printf "%f\n" 2>/dev/null | head -n 1)
+    if [ -n "$SIG" ]; then
+        export HYPRLAND_INSTANCE_SIGNATURE="$SIG"
+    fi
+fi
+
+CURRENT_RATE=$(hyprctl monitors -j | jq -r '.[0].refreshRate | floor')
+
+OPTIONS=$(cat << MENU
+⚡ 165Hz (High Smoothness / AC Mode)
+🔋 60Hz (Battery Saver Mode)
+🔄 Auto (Follow AC / Battery Sensor)
+MENU
+)
+
+CHOICE=$(echo "$OPTIONS" | fuzzel -d -p "🖥 Refresh Rate (Current: ${CURRENT_RATE}Hz) > " --width 45 --lines 4)
+
+[ -z "$CHOICE" ] && exit 0
+
+case "$CHOICE" in
+    *"165Hz"*)
+        sed -i 's/^local refresh = .*/local refresh = "165"/' ~/.config/hypr/hyprland/monitor.lua
+        hyprctl reload &>/dev/null
+        notify-send -a "Display" -i "video-display" "Display Mode: 165Hz" "Locked to high refresh rate."
+        ;;
+    *"60Hz"*)
+        sed -i 's/^local refresh = .*/local refresh = "60"/' ~/.config/hypr/hyprland/monitor.lua
+        hyprctl reload &>/dev/null
+        notify-send -a "Display" -i "video-display" "Display Mode: 60Hz" "Locked to battery saver refresh rate."
+        ;;
+    *"Auto"*)
+        sed -i 's/^local refresh = .*/local refresh = is_plugged and "165" or "60"/' ~/.config/hypr/hyprland/monitor.lua
+        ~/.local/bin/power-profile-sync
+        notify-send -a "Display" -i "video-display" "Display Mode: Auto" "Dynamic refresh rate enabled."
+        ;;
+esac
