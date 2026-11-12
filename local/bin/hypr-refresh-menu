@@ -12,13 +12,13 @@ fi
 CURRENT_RATE=$(hyprctl monitors -j | jq -r '.[0].refreshRate | floor')
 
 OPTIONS=$(cat << MENU
-⚡ 165Hz (High Smoothness / AC Mode)
-🔋 60Hz (Battery Saver Mode)
-🔄 Auto (Follow AC / Battery Sensor)
+165Hz (High Refresh Rate / AC Mode)
+60Hz (Power Saver Mode)
+Auto (Dynamic AC / Battery)
 MENU
 )
 
-CHOICE=$(echo "$OPTIONS" | fuzzel -d -p "🖥 Refresh Rate (Current: ${CURRENT_RATE}Hz) > " --width 45 --lines 4)
+CHOICE=$(echo "$OPTIONS" | fuzzel -d -p "Refresh Rate [${CURRENT_RATE}Hz] > " --width 40 --lines 3)
 
 [ -z "$CHOICE" ] && exit 0
 
