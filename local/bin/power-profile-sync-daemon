@@ -1,13 +1,47 @@
 #!/usr/bin/env bash
 
-# Initial sync on daemon start
+# Resolve runtime directory and initial sync
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 ~/.local/bin/power-profile-sync
 
-# Monitor udev power supply events (AC plug / unplug)
-udevadm monitor --subsystem-match=power_supply --udev | while read -r line; do
-    if echo "$line" | grep -q "change.*power_supply"; then
-        # Debounce slightly to allow kernel sysfs to update
-        sleep 0.5
-        ~/.local/bin/power-profile-sync
-    fi
-done
+# Listen directly to UPower DBus PropertyChanged signals (fires instantly on AC plug/unplug)
+# and fall back to udevadm power_supply monitoring
+python3 - << 'PYEOF'
+import dbus
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+import subprocess
+import os
+
+def on_properties_changed(interface_name, changed_properties, invalidated_properties):
+    if "OnBattery" in changed_properties or "on_battery" in str(changed_properties).lower():
+        subprocess.run([os.path.expanduser("~/.local/bin/power-profile-sync")])
+
+def on_device_changed(*args, **kwargs):
+    subprocess.run([os.path.expanduser("~/.local/bin/power-profile-sync")])
+
+try:
+    DBusGMainLoop(set_as_default=True)
+    bus = dbus.SystemBus()
+    
+    # 1. Listen to UPower daemon properties
+    bus.add_signal_receiver(
+        on_properties_changed,
+        signal_name="PropertiesChanged",
+        dbus_interface="org.freedesktop.DBus.Properties",
+        bus_name="org.freedesktop.UPower"
+    )
+
+    # 2. Listen to UPower DeviceChanged signals
+    bus.add_signal_receiver(
+        on_device_changed,
+        signal_name="DeviceChanged",
+        dbus_interface="org.freedesktop.UPower"
+    )
+
+    loop = GLib.MainLoop()
+    loop.run()
+except Exception as e:
+    # Fallback to udevadm if dbus loop encounters an issue
+    os.system('udevadm monitor --subsystem-match=power_supply --udev | while read -r line; do ~/.local/bin/power-profile-sync; done')
+PYEOF

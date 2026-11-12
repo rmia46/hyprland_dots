@@ -1,20 +1,36 @@
 #!/usr/bin/env bash
 
-# Check AC status (1 = AC plugged in, 0 = on battery)
+# Resolve Hyprland socket & signature if not in environment
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+if [ -z "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+    SIG=$(find "$XDG_RUNTIME_DIR/hypr" -maxdepth 1 -mindepth 1 -type d -name "*_*" -printf "%f\n" 2>/dev/null | head -n 1)
+    if [ -n "$SIG" ]; then
+        export HYPRLAND_INSTANCE_SIGNATURE="$SIG"
+    fi
+fi
+
+# Detect AC / Battery status (1 = AC plugged in, 0 = on battery)
 AC_ONLINE=1
 if [ -f /sys/class/power_supply/ACAD/online ]; then
     AC_ONLINE=$(cat /sys/class/power_supply/ACAD/online)
+elif command -v upower &>/dev/null; then
+    ON_BAT=$(upower -d | grep -m1 "on-battery" | awk '{print $2}')
+    if [ "$ON_BAT" = "yes" ]; then
+        AC_ONLINE=0
+    fi
 fi
 
 if [ "$AC_ONLINE" -eq 1 ]; then
     # Plugged in -> Balanced profile, 165Hz
     powerprofilesctl set balanced 2>/dev/null || true
+    TARGET_REFRESH="165"
 else
     # On Battery -> Power-saver profile, 60Hz
     powerprofilesctl set power-saver 2>/dev/null || true
+    TARGET_REFRESH="60"
 fi
 
 # Reload hyprland so monitor.lua immediately applies the matching refresh rate
-if command -v hyprctl &>/dev/null; then
+if command -v hyprctl &>/dev/null && [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
     hyprctl reload &>/dev/null || true
 fi
