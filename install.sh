@@ -11,6 +11,7 @@ mkdir -p "$HOME/.config/fish/functions"
 mkdir -p "$HOME/.config/gtk-3.0"
 mkdir -p "$HOME/.config/gtk-4.0"
 mkdir -p "$HOME/.config/systemd/user"
+mkdir -p "$HOME/.config/xdg-desktop-portal"
 mkdir -p "$HOME/.local/bin"
 mkdir -p "$HOME/.icons/default"
 mkdir -p "$HOME/.local/share/icons/default"
@@ -18,6 +19,15 @@ mkdir -p "$HOME/.local/share/icons/default"
 # 2. Caelestia Configs
 echo "--> Installing Caelestia shell configs..."
 cp -rv "$REPO_DIR/config/caelestia/"* "$HOME/.config/caelestia/"
+
+# 2b. Desktop Portal & Vesktop Flags
+echo "--> Installing portal configurations and Vesktop flags..."
+if [ -d "$REPO_DIR/config/xdg-desktop-portal" ]; then
+    cp -rv "$REPO_DIR/config/xdg-desktop-portal/"* "$HOME/.config/xdg-desktop-portal/"
+fi
+if [ -f "$REPO_DIR/config/vesktop-flags.conf" ]; then
+    cp -v "$REPO_DIR/config/vesktop-flags.conf" "$HOME/.config/vesktop-flags.conf"
+fi
 
 # 3. Binaries and Scripts
 echo "--> Installing scripts into ~/.local/bin..."
