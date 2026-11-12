@@ -10,21 +10,31 @@ def get_firefox_profile_dirs():
         os.path.expanduser("~/.mozilla/firefox")
     ]
     profiles = []
+    
+    # 1. Inspect profiles.ini if present
     for base in base_dirs:
+        if not os.path.exists(base):
+            continue
         ini_path = os.path.join(base, "profiles.ini")
         if os.path.exists(ini_path):
             config = configparser.ConfigParser()
             config.read(ini_path)
             for section in config.sections():
-                if section.startswith("Profile") or section.startswith("Install"):
-                    if "path" in config[section]:
-                        p_dir = os.path.join(base, config[section]["path"])
+                for key in ("path", "default"):
+                    if key in config[section]:
+                        val = config[section][key]
+                        p_dir = os.path.join(base, val)
                         if os.path.isdir(p_dir) and p_dir not in profiles:
                             profiles.append(p_dir)
-                    elif "default" in config[section]:
-                        p_dir = os.path.join(base, config[section]["default"])
-                        if os.path.isdir(p_dir) and p_dir not in profiles:
-                            profiles.append(p_dir)
+
+        # 2. Also inspect every actual folder containing prefs.js
+        for entry in os.listdir(base):
+            full_path = os.path.join(base, entry)
+            if os.path.isdir(full_path):
+                if os.path.exists(os.path.join(full_path, "prefs.js")):
+                    if full_path not in profiles:
+                        profiles.append(full_path)
+
     return profiles
 
 def main():
@@ -175,16 +185,18 @@ findbar {{
 """
 
     profiles = get_firefox_profile_dirs()
+    pref_line = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
+
     for prof in profiles:
+        print(f"Applying theme to profile: {os.path.basename(prof)}")
         chrome_dir = os.path.join(prof, "chrome")
         os.makedirs(chrome_dir, exist_ok=True)
         css_file = os.path.join(chrome_dir, "userChrome.css")
         with open(css_file, "w") as f:
             f.write(css)
 
-        # Enable userChrome stylesheets in user.js
+        # 1. Update user.js so it persists across restarts
         user_js = os.path.join(prof, "user.js")
-        pref_line = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
         existing = ""
         if os.path.exists(user_js):
             with open(user_js, "r") as f:
@@ -193,7 +205,16 @@ findbar {{
             with open(user_js, "a") as f:
                 f.write(pref_line)
 
-    print(f"Synced Material You theme to {len(profiles)} Firefox profiles.")
+        # 2. Directly insert into prefs.js as well
+        prefs_js = os.path.join(prof, "prefs.js")
+        if os.path.exists(prefs_js):
+            with open(prefs_js, "r") as f:
+                p_text = f.read()
+            if "toolkit.legacyUserProfileCustomizations.stylesheets" not in p_text:
+                with open(prefs_js, "a") as f:
+                    f.write(pref_line)
+
+    print(f"Done. Successfully applied theme to {len(profiles)} Firefox profiles.")
 
 if __name__ == "__main__":
     main()
