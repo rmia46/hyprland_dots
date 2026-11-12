@@ -52,6 +52,7 @@ if [ -d "$REPO_DIR/systemd/user" ]; then
     systemctl --user enable --now power-profile-monitor.service 2>/dev/null || true
     systemctl --user enable --now hypr-workspace-history.service 2>/dev/null || true
     systemctl --user enable --now kdeconnect-share-watcher.service 2>/dev/null || true
+    systemctl --user enable --now firefox-theme-sync.path 2>/dev/null || true
 fi
 
 # 8. Reload Environment

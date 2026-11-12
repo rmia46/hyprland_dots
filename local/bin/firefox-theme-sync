@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+import json
+import os
+import glob
+import configparser
+
+def get_firefox_profile_dirs():
+    base_dirs = [
+        os.path.expanduser("~/.config/mozilla/firefox"),
+        os.path.expanduser("~/.mozilla/firefox")
+    ]
+    profiles = []
+    for base in base_dirs:
+        ini_path = os.path.join(base, "profiles.ini")
+        if os.path.exists(ini_path):
+            config = configparser.ConfigParser()
+            config.read(ini_path)
+            for section in config.sections():
+                if section.startswith("Profile") or section.startswith("Install"):
+                    if "path" in config[section]:
+                        p_dir = os.path.join(base, config[section]["path"])
+                        if os.path.isdir(p_dir) and p_dir not in profiles:
+                            profiles.append(p_dir)
+                    elif "default" in config[section]:
+                        p_dir = os.path.join(base, config[section]["default"])
+                        if os.path.isdir(p_dir) and p_dir not in profiles:
+                            profiles.append(p_dir)
+    return profiles
+
+def main():
+    scheme_path = os.path.expanduser("~/.local/state/caelestia/scheme.json")
+    if not os.path.exists(scheme_path):
+        return
+
+    with open(scheme_path) as f:
+        data = json.load(f)
+
+    c = data.get("colours", {})
+
+    bg = "#" + c.get("background", "0e0f09")
+    surf = "#" + c.get("surface", "0e0f09")
+    surf_cont = "#" + c.get("surfaceContainer", "1a1a11")
+    surf_high = "#" + c.get("surfaceContainerHigh", "202016")
+    surf_highest = "#" + c.get("surfaceContainerHighest", "26271b")
+    primary = "#" + c.get("primary", "c6cb91")
+    on_primary = "#" + c.get("onPrimary", "3f4317")
+    prim_cont = "#" + c.get("primaryContainer", "515627")
+    on_prim_cont = "#" + c.get("onPrimaryContainer", "e3e8ab")
+    on_surf = "#" + c.get("onSurface", "e8e6d4")
+    on_surf_var = "#" + c.get("onSurfaceVariant", "acac9b")
+    outline = "#" + c.get("outline", "767667")
+    outline_var = "#" + c.get("outlineVariant", "48493b")
+
+    css = f"""/* Material You (Material Design 3) Dynamic Firefox Theme */
+:root {{
+    --toolbar-bgcolor: {surf_cont} !important;
+    --toolbar-color: {on_surf} !important;
+    --toolbar-field-background-color: {surf_high} !important;
+    --toolbar-field-color: {on_surf} !important;
+    --toolbar-field-border-color: {outline_var} !important;
+    --toolbar-field-focus-background-color: {surf_highest} !important;
+    --toolbar-field-focus-color: {on_surf} !important;
+    --toolbar-field-focus-border-color: {primary} !important;
+    
+    --tab-selected-bgcolor: {prim_cont} !important;
+    --tab-selected-textcolor: {on_prim_cont} !important;
+    --tab-hover-bgcolor: {surf_high} !important;
+    
+    --lwt-accent-color: {bg} !important;
+    --lwt-text-color: {on_surf} !important;
+    --lwt-selected-tab-background-color: {prim_cont} !important;
+    
+    --arrowpanel-background: {surf_high} !important;
+    --arrowpanel-color: {on_surf} !important;
+    --arrowpanel-border-color: {outline_var} !important;
+}}
+
+/* Main window background */
+#navigator-toolbox {{
+    background-color: {surf} !important;
+    border-bottom: 1px solid {outline_var} !important;
+}}
+
+/* Navigation bar */
+#nav-bar {{
+    background-color: {surf_cont} !important;
+    box-shadow: none !important;
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+}}
+
+/* URL Search Bar - Pill Shape (Material You) */
+#urlbar-background {{
+    background-color: {surf_high} !important;
+    border-radius: 20px !important;
+    border: 1px solid {outline_var} !important;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1) !important;
+}}
+
+#urlbar[focused="true"] > #urlbar-background {{
+    background-color: {surf_highest} !important;
+    border-color: {primary} !important;
+    box-shadow: 0 0 0 1px {primary} !important;
+}}
+
+#urlbar-input {{
+    color: {on_surf} !important;
+}}
+
+/* Material You Rounded Tabs */
+.tabbrowser-tab {{
+    padding-inline: 4px !important;
+}}
+
+.tab-background {{
+    border-radius: 12px !important;
+    margin-block: 4px !important;
+    transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1) !important;
+}}
+
+/* Active Tab Indicator */
+.tabbrowser-tab[selected="true"] .tab-background {{
+    background-color: {prim_cont} !important;
+    border: 1px solid {outline_var} !important;
+}}
+
+.tabbrowser-tab[selected="true"] .tab-label {{
+    color: {on_prim_cont} !important;
+    font-weight: 600 !important;
+}}
+
+.tabbrowser-tab:hover:not([selected="true"]) .tab-background {{
+    background-color: {surf_high} !important;
+}}
+
+/* Smooth Rounded Buttons */
+toolbarbutton.bookmark-item:not(.subviewbutton),
+#TabsToolbar toolbarbutton,
+#nav-bar toolbarbutton {{
+    border-radius: 12px !important;
+}}
+
+toolbarbutton:hover {{
+    background-color: {surf_highest} !important;
+}}
+
+/* Floating Context Menus & Popups (MD3 styling) */
+menupopup, panel {{
+    --panel-background: {surf_high} !important;
+    --panel-color: {on_surf} !important;
+    --panel-border-color: {outline_var} !important;
+    --panel-border-radius: 16px !important;
+}}
+
+.menupopup-arrowscrollbox {{
+    background-color: {surf_high} !important;
+    border-radius: 16px !important;
+    border: 1px solid {outline_var} !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+}}
+
+menuitem:hover, menu:hover {{
+    background-color: {surf_highest} !important;
+    color: {primary} !important;
+    border-radius: 8px !important;
+}}
+
+/* Findbar */
+findbar {{
+    background-color: {surf_cont} !important;
+    border-radius: 16px 16px 0 0 !important;
+    border: 1px solid {outline_var} !important;
+    border-bottom: none !important;
+}}
+"""
+
+    profiles = get_firefox_profile_dirs()
+    for prof in profiles:
+        chrome_dir = os.path.join(prof, "chrome")
+        os.makedirs(chrome_dir, exist_ok=True)
+        css_file = os.path.join(chrome_dir, "userChrome.css")
+        with open(css_file, "w") as f:
+            f.write(css)
+
+        # Enable userChrome stylesheets in user.js
+        user_js = os.path.join(prof, "user.js")
+        pref_line = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
+        existing = ""
+        if os.path.exists(user_js):
+            with open(user_js, "r") as f:
+                existing = f.read()
+        if "toolkit.legacyUserProfileCustomizations.stylesheets" not in existing:
+            with open(user_js, "a") as f:
+                f.write(pref_line)
+
+    print(f"Synced Material You theme to {len(profiles)} Firefox profiles.")
+
+if __name__ == "__main__":
+    main()

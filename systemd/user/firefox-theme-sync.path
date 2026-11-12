@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Caelestia scheme changes to update Firefox theme
+
+[Path]
+PathModified=%h/.local/state/caelestia/scheme.json
+Unit=firefox-theme-sync.service
+
+[Install]
+WantedBy=graphical-session.target

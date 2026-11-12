@@ -1,0 +1,10 @@
+[Unit]
+Description=Sync Material You Caelestia Scheme to Firefox userChrome
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/firefox-theme-sync
+
+[Install]
+WantedBy=graphical-session.target
