@@ -28,5 +28,11 @@
     "border": {
         "thickness": 0,
         "rounding": 20
+    },
+    "bar": {
+        "workspaces": {
+            "showUnoccupied": false,
+            "showWindows": true
+        }
     }
 }
