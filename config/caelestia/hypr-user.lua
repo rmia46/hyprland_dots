@@ -180,8 +180,8 @@ hl.config({
     }
 })
 
--- Application Scaling
-hl.env("QT_SCALE_FACTOR", "1.1")
+-- Application Scaling: Native 1:1 pixel mapping (crisp text & UI)
+hl.env("QT_SCALE_FACTOR", "1.0")
 hl.env("GDK_SCALE", "1")
 hl.env("GDK_DPI_SCALE", "1.0")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
