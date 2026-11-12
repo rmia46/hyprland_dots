@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Wrapper to lock quickshell to native 1.0 scale regardless of global QT_SCALE_FACTOR
+exec env QT_SCALE_FACTOR=1.0 QT_SCREEN_SCALE_FACTORS="" /usr/bin/quickshell "$@"
