@@ -1,0 +1,9 @@
+{
+  "toggles": {
+    "communication": {
+      "discord": {
+        "command": null
+      }
+    }
+  }
+}
