@@ -19,6 +19,10 @@ mkdir -p "$HOME/.local/share/icons/default"
 # 2. Caelestia Configs
 echo "--> Installing Caelestia shell configs..."
 cp -rv "$REPO_DIR/config/caelestia/"* "$HOME/.config/caelestia/"
+if [ -d "$REPO_DIR/config/quickshell" ]; then
+    mkdir -p "$HOME/.config/quickshell"
+    cp -rv "$REPO_DIR/config/quickshell/"* "$HOME/.config/quickshell/"
+fi
 
 # 2b. Desktop Portal & Vesktop Flags
 echo "--> Installing portal configurations and Vesktop flags..."
