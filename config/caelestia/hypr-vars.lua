@@ -9,7 +9,7 @@ return {
     kbLock              = { "SUPER + Escape", "CTRL + ALT + l" },
     kbRestoreLock       = "CTRL + ALT + Escape",
     kbShowPanels        = "SUPER + ALT + k",
-    kbCommunicationWs   = "SUPER + ALT + d",
+    kbCommunicationWs   = "SUPER + C",
     kbScreenshot        = { "Print", "SUPER + F11" },
     kbScreenshotFreeze  = { "SUPER + SHIFT + S", "SUPER + SHIFT + F11" },
 
