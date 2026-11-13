@@ -2,7 +2,19 @@
   "toggles": {
     "communication": {
       "discord": {
-        "command": null
+        "enable": false
+      },
+      "vesktop": {
+        "enable": true,
+        "match": [
+          {
+            "class": "vesktop"
+          }
+        ],
+        "command": [
+          "vesktop"
+        ],
+        "move": true
       }
     }
   }
