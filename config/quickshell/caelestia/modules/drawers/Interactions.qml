@@ -201,15 +201,18 @@ CustomMouseArea {
         }
 
         // Show launcher on hover, or show/hide on drag if hover is disabled
-        const showLauncher = Config.launcher.showOnHover && inBottomPanel(panels.launcher, x, y);
-
-        if (!launcherShortcutActive) {
-            screenState.launcher = showLauncher;
-        } else if (showLauncher) {
-            launcherShortcutActive = false;
-        }
-
-        if (!Config.launcher.showOnHover && pressed && inBottomPanel(panels.launcher, dragStart.x, dragStart.y) && withinPanelWidth(panels.launcher, x, y)) {
+        if (Config.launcher.showOnHover) {
+            const inLauncher = inBottomPanel(panels.launcher, x, y);
+            if (!launcherShortcutActive) {
+                if (inLauncher) {
+                    screenState.launcher = true;
+                } else if (!pressed) {
+                    screenState.launcher = false;
+                }
+            } else if (inLauncher) {
+                launcherShortcutActive = false;
+            }
+        } else if (pressed && inBottomPanel(panels.launcher, dragStart.x, dragStart.y) && withinPanelWidth(panels.launcher, x, y)) {
             if (dragY < -Config.launcher.dragThreshold)
                 screenState.launcher = true;
             else if (dragY > Config.launcher.dragThreshold)
