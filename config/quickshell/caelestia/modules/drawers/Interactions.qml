@@ -21,6 +21,7 @@ CustomMouseArea {
     property point dragStart
     property bool dashboardShortcutActive
     property bool launcherShortcutActive
+    property bool sidebarShortcutActive
     property bool osdShortcutActive
     property bool utilitiesShortcutActive
 
@@ -90,7 +91,7 @@ CustomMouseArea {
             if (Config.bar.showOnHover)
                 bar.isHovered = false;
 
-            if (Config.sidebar.showOnHover)
+            if (Config.sidebar.showOnHover && !sidebarShortcutActive)
                 screenState.sidebar = false;
         }
     }
@@ -188,10 +189,14 @@ CustomMouseArea {
                 const showSidebarHover = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
                 if (showSidebarHover && !screenState.sidebar) {
                     screenState.sidebar = true;
-                } else {
+                } else if (!sidebarShortcutActive) {
                     const inSidebarArea = inRightPanel(panels.sidebar, x, y) || inRightPanel(panels.sessionWrapper, x, y);
                     if (!inSidebarArea)
                         screenState.sidebar = false;
+                } else {
+                    const inSidebarArea = inRightPanel(panels.sidebar, x, y) || inRightPanel(panels.sessionWrapper, x, y);
+                    if (inSidebarArea)
+                        sidebarShortcutActive = false;
                 }
             }
 
@@ -270,6 +275,7 @@ CustomMouseArea {
                 root.launcherShortcutActive = false;
                 // If launcher is hidden, clear shortcut flags for dashboard and OSD
                 root.dashboardShortcutActive = false;
+                root.sidebarShortcutActive = false;
                 root.osdShortcutActive = false;
                 root.utilitiesShortcutActive = false;
 
@@ -323,6 +329,17 @@ CustomMouseArea {
             } else {
                 // Utilities hidden, clear shortcut flag
                 root.utilitiesShortcutActive = false;
+            }
+        }
+
+        function onSidebarChanged() {
+            if (root.screenState.sidebar) {
+                const inSidebarArea = root.inRightPanel(root.panels.sidebar, root.mouseX, root.mouseY) || root.inRightPanel(root.panels.sessionWrapper, root.mouseX, root.mouseY);
+                if (!inSidebarArea) {
+                    root.sidebarShortcutActive = true;
+                }
+            } else {
+                root.sidebarShortcutActive = false;
             }
         }
 
