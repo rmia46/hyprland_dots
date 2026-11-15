@@ -33,6 +33,20 @@ if [ -f "$REPO_DIR/config/vesktop-flags.conf" ]; then
     cp -v "$REPO_DIR/config/vesktop-flags.conf" "$HOME/.config/vesktop-flags.conf"
 fi
 
+# 2c. Foot Terminal Config
+echo "--> Installing foot terminal config..."
+if [ -d "$REPO_DIR/config/foot" ]; then
+    mkdir -p "$HOME/.config/foot"
+    cp -rv "$REPO_DIR/config/foot/"* "$HOME/.config/foot/"
+fi
+
+# 2d. DBus User Services
+echo "--> Installing custom DBus services..."
+if [ -d "$REPO_DIR/local/share/dbus-1/services" ]; then
+    mkdir -p "$HOME/.local/share/dbus-1/services"
+    cp -rv "$REPO_DIR/local/share/dbus-1/services/"* "$HOME/.local/share/dbus-1/services/"
+fi
+
 # 3. Binaries and Scripts
 echo "--> Installing scripts into ~/.local/bin..."
 if [ -d "$REPO_DIR/local/bin" ]; then
@@ -72,6 +86,7 @@ if [ -d "$REPO_DIR/systemd/user" ]; then
     systemctl --user enable --now power-profile-monitor.service 2>/dev/null || true
     systemctl --user enable --now hypr-workspace-history.service 2>/dev/null || true
     systemctl --user enable --now kdeconnect-share-watcher.service 2>/dev/null || true
+    systemctl --user enable --now kuiserver-bridge.service 2>/dev/null || true
     systemctl --user enable --now firefox-theme-sync.path 2>/dev/null || true
 fi
 

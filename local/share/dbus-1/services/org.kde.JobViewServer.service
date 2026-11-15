@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.kde.JobViewServer
+Exec=/home/roman/.local/bin/kuiserver-bridge

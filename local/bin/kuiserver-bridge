@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""
+KUiServer / JobView DBus Notification Bridge
+Bridges KDE Frameworks / Qt KIO job tracking (Dolphin, KDE Connect, KIO)
+and FreeDesktop notifications with live progress bars.
+"""
+
+import sys
+import os
+import signal
+from gi.repository import Gio, GLib
+
+SERVER_XML = '''
+<node>
+  <interface name="org.kde.JobViewServerV2">
+    <method name="requestView">
+      <arg name="desktopEntry" type="s" direction="in"/>
+      <arg name="capabilities" type="i" direction="in"/>
+      <arg name="hints" type="a{sv}" direction="in"/>
+      <arg name="trackerPath" type="o" direction="out"/>
+    </method>
+  </interface>
+  <interface name="org.kde.JobViewServer">
+    <method name="requestView">
+      <arg name="appName" type="s" direction="in"/>
+      <arg name="appIconName" type="s" direction="in"/>
+      <arg name="capabilities" type="i" direction="in"/>
+      <arg name="trackerPath" type="o" direction="out"/>
+    </method>
+  </interface>
+  <interface name="org.kde.kuiserver">
+    <method name="requiresJobTracker">
+      <arg type="b" direction="out"/>
+    </method>
+  </interface>
+  <interface name="org.freedesktop.DBus.Introspectable">
+    <method name="Introspect">
+      <arg name="xml_data" type="s" direction="out"/>
+    </method>
+  </interface>
+</node>
+'''
+
+JOB_XML = '''
+<node>
+  <interface name="org.kde.JobViewV3">
+    <method name="terminate">
+      <arg name="errorMessage" type="s" direction="in"/>
+    </method>
+    <method name="setSuspended">
+      <arg name="suspended" type="b" direction="in"/>
+    </method>
+    <method name="setTotalAmount">
+      <arg name="amount" type="t" direction="in"/>
+      <arg name="unit" type="s" direction="in"/>
+    </method>
+    <method name="setProcessedAmount">
+      <arg name="amount" type="t" direction="in"/>
+      <arg name="unit" type="s" direction="in"/>
+    </method>
+    <method name="setPercent">
+      <arg name="percent" type="u" direction="in"/>
+    </method>
+    <method name="setSpeed">
+      <arg name="bytesPerSecond" type="t" direction="in"/>
+    </method>
+    <method name="setInfoMessage">
+      <arg name="message" type="s" direction="in"/>
+    </method>
+    <method name="setDescriptionField">
+      <arg name="number" type="u" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+      <arg name="value" type="s" direction="in"/>
+      <arg name="res" type="b" direction="out"/>
+    </method>
+    <method name="clearDescriptionField">
+      <arg name="number" type="u" direction="in"/>
+    </method>
+    <method name="setDestUrl">
+      <arg name="destUrl" type="v" direction="in"/>
+    </method>
+    <signal name="suspendRequested"/>
+    <signal name="resumeRequested"/>
+    <signal name="cancelRequested"/>
+  </interface>
+  <interface name="org.kde.JobViewV2">
+    <method name="terminate">
+      <arg name="errorMessage" type="s" direction="in"/>
+    </method>
+    <method name="setSuspended">
+      <arg name="suspended" type="b" direction="in"/>
+    </method>
+    <method name="setTotalAmount">
+      <arg name="amount" type="t" direction="in"/>
+      <arg name="unit" type="s" direction="in"/>
+    </method>
+    <method name="setProcessedAmount">
+      <arg name="amount" type="t" direction="in"/>
+      <arg name="unit" type="s" direction="in"/>
+    </method>
+    <method name="setPercent">
+      <arg name="percent" type="u" direction="in"/>
+    </method>
+    <method name="setSpeed">
+      <arg name="bytesPerSecond" type="t" direction="in"/>
+    </method>
+    <method name="setInfoMessage">
+      <arg name="message" type="s" direction="in"/>
+    </method>
+    <method name="setDescriptionField">
+      <arg name="number" type="u" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+      <arg name="value" type="s" direction="in"/>
+      <arg name="res" type="b" direction="out"/>
+    </method>
+    <method name="clearDescriptionField">
+      <arg name="number" type="u" direction="in"/>
+    </method>
+    <method name="setDestUrl">
+      <arg name="destUrl" type="v" direction="in"/>
+    </method>
+    <signal name="suspendRequested"/>
+    <signal name="resumeRequested"/>
+    <signal name="cancelRequested"/>
+  </interface>
+  <interface name="org.freedesktop.DBus.Introspectable">
+    <method name="Introspect">
+      <arg name="xml_data" type="s" direction="out"/>
+    </method>
+  </interface>
+</node>
+'''
+
+SERVER_NODE = Gio.DBusNodeInfo.new_for_xml(SERVER_XML)
+JOB_NODE = Gio.DBusNodeInfo.new_for_xml(JOB_XML)
+
+job_counter = [0]
+active_jobs = {}
+session_bus = None
+
+def get_readable_app_name(entry):
+    mapping = {
+        "org.kde.dolphin": "Dolphin",
+        "dolphin": "Dolphin",
+        "org.kde.kdeconnect": "KDE Connect",
+        "kdeconnect": "KDE Connect",
+        "org.kde.ark": "Ark",
+        "ark": "Ark",
+        "org.kde.kget": "KGet",
+        "kget": "KGet"
+    }
+    return mapping.get(entry, entry)
+
+class TrackedJob:
+    def __init__(self, job_id, app_entry, app_icon):
+        self.job_id = job_id
+        self.raw_app = app_entry
+        self.app_name = get_readable_app_name(app_entry)
+        self.app_icon = app_icon or app_entry
+        self.summary = self.app_name
+        self.description = ""
+        self.info_message = "Starting..."
+        self.percent = 0
+        self.speed = 0
+        self.notification_id = 0
+        self.dest_url = ""
+        self.update_notification()
+
+    def update_notification(self):
+        global session_bus
+        if not session_bus:
+            return
+        try:
+            body = self.info_message or "Processing..."
+            if self.description:
+                title = self.description
+            else:
+                title = f"{self.app_name} Operation"
+
+            if self.speed > 0:
+                mb_s = self.speed / (1024 * 1024)
+                if mb_s >= 0.1:
+                    body += f" ({mb_s:.1f} MB/s)"
+                else:
+                    kb_s = self.speed / 1024
+                    body += f" ({kb_s:.0f} KB/s)"
+            
+            hints = {
+                "value": GLib.Variant('i', int(self.percent)),
+                "synchronous": GLib.Variant('s', f"kuiserver-job-{self.job_id}")
+            }
+            
+            parameters = GLib.Variant(
+                '(susssasa{sv}i)',
+                (
+                    self.app_name,
+                    self.notification_id,
+                    self.app_icon,
+                    title,
+                    body,
+                    [],
+                    hints,
+                    -1  # Persistent while active
+                )
+            )
+            res = session_bus.call_sync(
+                "org.freedesktop.Notifications",
+                "/org/freedesktop/Notifications",
+                "org.freedesktop.Notifications",
+                "Notify",
+                parameters,
+                None,
+                Gio.DBusCallFlags.NONE,
+                1000,
+                None
+            )
+            self.notification_id = res.unpack()[0]
+        except Exception as e:
+            print(f"[Bridge] Error sending notification: {e}", file=sys.stderr, flush=True)
+
+    def finish(self, err=""):
+        global session_bus
+        if not session_bus:
+            return
+        try:
+            title = self.description or f"{self.app_name} Operation"
+            if err:
+                body = f"Failed: {err}"
+                urgency = 2  # critical
+            else:
+                body = "Completed successfully"
+                urgency = 1  # normal
+
+            hints = {
+                "value": GLib.Variant('i', 100),
+                "urgency": GLib.Variant('y', urgency)
+            }
+            parameters = GLib.Variant(
+                '(susssasa{sv}i)',
+                (
+                    self.app_name,
+                    self.notification_id,
+                    self.app_icon,
+                    title,
+                    body,
+                    [],
+                    hints,
+                    4000  # auto-dismiss after 4 seconds
+                )
+            )
+            session_bus.call_sync(
+                "org.freedesktop.Notifications",
+                "/org/freedesktop/Notifications",
+                "org.freedesktop.Notifications",
+                "Notify",
+                parameters,
+                None,
+                Gio.DBusCallFlags.NONE,
+                1000,
+                None
+            )
+        except Exception as e:
+            print(f"[Bridge] Error finishing notification: {e}", file=sys.stderr, flush=True)
+
+def handle_job_call(connection, sender, object_path, interface_name, method_name, parameters, invocation):
+    job = active_jobs.get(object_path)
+    params = parameters.unpack()
+    if method_name == "setPercent":
+        p = params[0]
+        if job:
+            job.percent = p
+            job.update_notification()
+        invocation.return_value(None)
+    elif method_name == "setInfoMessage":
+        msg = params[0]
+        if job:
+            job.info_message = msg
+            job.update_notification()
+        invocation.return_value(None)
+    elif method_name == "setSpeed":
+        spd = params[0]
+        if job:
+            job.speed = spd
+            job.update_notification()
+        invocation.return_value(None)
+    elif method_name == "setDescriptionField":
+        num, name, val = params
+        if job and val:
+            job.description = val
+            job.update_notification()
+        invocation.return_value(GLib.Variant('(b)', (True,)))
+    elif method_name == "clearDescriptionField":
+        invocation.return_value(None)
+    elif method_name == "setDestUrl":
+        if job and params:
+            job.dest_url = str(params[0])
+        invocation.return_value(None)
+    elif method_name == "setSuspended":
+        invocation.return_value(None)
+    elif method_name == "terminate":
+        err = params[0] if params else ""
+        if job:
+            job.finish(err)
+            del active_jobs[object_path]
+        invocation.return_value(None)
+    elif method_name == "Introspect":
+        invocation.return_value(GLib.Variant('(s)', (JOB_XML,)))
+    else:
+        invocation.return_value(None)
+
+def handle_server_call(connection, sender, object_path, interface_name, method_name, parameters, invocation):
+    params = parameters.unpack()
+    if method_name == "Introspect":
+        invocation.return_value(GLib.Variant('(s)', (SERVER_XML,)))
+    elif method_name == "requiresJobTracker":
+        # Return False: Tells KIO/KJobWidgets that KUiServer handles job tracking UI natively
+        invocation.return_value(GLib.Variant('(b)', (False,)))
+    elif method_name == "requestView":
+        job_counter[0] += 1
+        job_path = f"/JobViewServer/JobView_{job_counter[0]}"
+        if interface_name == "org.kde.JobViewServerV2":
+            desktop_entry = params[0]
+            hints = params[2] if len(params) > 2 else {}
+            app_icon = hints.get("appIconName", desktop_entry)
+            job = TrackedJob(job_counter[0], desktop_entry, app_icon)
+        else:
+            app_name = params[0]
+            app_icon = params[1] if len(params) > 1 else app_name
+            job = TrackedJob(job_counter[0], app_name, app_icon)
+            
+        active_jobs[job_path] = job
+        for iface in JOB_NODE.interfaces:
+            connection.register_object(
+                job_path,
+                iface,
+                handle_job_call,
+                None,
+                None
+            )
+        invocation.return_value(GLib.Variant('(o)', (job_path,)))
+    else:
+        invocation.return_value(None)
+
+registered = [False]
+def on_bus_acquired(conn, name):
+    global session_bus
+    session_bus = conn
+    if not registered[0]:
+        for iface in SERVER_NODE.interfaces:
+            conn.register_object("/JobViewServer", iface, handle_server_call, None, None)
+        registered[0] = True
+
+def main():
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    
+    loop = GLib.MainLoop()
+    
+    Gio.bus_own_name(
+        Gio.BusType.SESSION,
+        "org.kde.kuiserver",
+        Gio.BusNameOwnerFlags.NONE,
+        on_bus_acquired,
+        None,
+        None
+    )
+    Gio.bus_own_name(
+        Gio.BusType.SESSION,
+        "org.kde.JobViewServer",
+        Gio.BusNameOwnerFlags.NONE,
+        on_bus_acquired,
+        None,
+        None
+    )
+    
+    loop.run()
+
+if __name__ == "__main__":
+    main()

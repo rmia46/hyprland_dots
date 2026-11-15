@@ -1,0 +1,13 @@
+[Unit]
+Description=KDE KUiServer / JobView DBus Notification Bridge
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/kuiserver-bridge
+Restart=always
+RestartSec=2s
+
+[Install]
+WantedBy=graphical-session.target
