@@ -5,14 +5,20 @@
         "enable": false
       },
       "vesktop": {
+        "enable": false
+      },
+      "serein": {
         "enable": true,
         "match": [
           {
-            "class": "vesktop"
+            "class": "cz.viceverse.serein"
+          },
+          {
+            "class": "serein"
           }
         ],
         "command": [
-          "vesktop"
+          "serein"
         ],
         "move": true
       }
