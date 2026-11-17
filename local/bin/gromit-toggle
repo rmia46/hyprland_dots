@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Gromit-MPX Wayland / Hyprland Controller
+
+action="${1:-toggle}"
+
+case "$action" in
+    toggle)
+        if ! pgrep -x gromit-mpx >/dev/null; then
+            gromit-mpx -a --key none --undo-key none >/dev/null 2>&1 &
+        else
+            gromit-mpx --toggle >/dev/null 2>&1
+        fi
+        ;;
+    clear)
+        if pgrep -x gromit-mpx >/dev/null; then
+            gromit-mpx --clear >/dev/null 2>&1
+        fi
+        ;;
+    undo)
+        if pgrep -x gromit-mpx >/dev/null; then
+            gromit-mpx --undo >/dev/null 2>&1
+        fi
+        ;;
+    redo)
+        if pgrep -x gromit-mpx >/dev/null; then
+            gromit-mpx --redo >/dev/null 2>&1
+        fi
+        ;;
+    visibility)
+        if pgrep -x gromit-mpx >/dev/null; then
+            gromit-mpx --visibility >/dev/null 2>&1
+        fi
+        ;;
+    quit)
+        if pgrep -x gromit-mpx >/dev/null; then
+            gromit-mpx --quit >/dev/null 2>&1
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {toggle|clear|undo|redo|visibility|quit}"
+        exit 1
+        ;;
+esac

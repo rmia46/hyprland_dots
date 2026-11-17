@@ -5,7 +5,7 @@ Apps:
   Super + Enter / Super + T   -> Terminal (foot)
   Super + W                  -> Browser (Firefox)
   Super + E                  -> File Manager (Dolphin)
-  Super + C                  -> Editor (Codium)
+  Super + C                  -> Communication (Serein)
   Super + Alt + D            -> Discord / Communication Workspace
   Ctrl + Alt + V             -> Audio Volume Control
 
@@ -38,6 +38,12 @@ Screenshots & Recording:
   Super + \ / Print          -> Fullscreen Screenshot (Saved & Copied)
   Super + Shift + \ / S      -> Interactive Freeze & Snip (Saved & Copied)
   Super + Shift + C          -> Color Picker (Eyedropper)
+
+Screen Annotations (Gromit-MPX):
+  F9 / Super + Alt + G       -> Toggle On-Screen Drawing (On / Off)
+  F8 / Shift + F8            -> Undo / Redo Stroke
+  Shift + F9                 -> Clear Screen Drawings
+  Alt + F9                   -> Quit Gromit-MPX Overlay
 
 Launcher & System:
   Super (tap alone)          -> Caelestia App Launcher & Runner

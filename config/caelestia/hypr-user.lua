@@ -4,6 +4,19 @@ hl.window_rule({ match = { class = "^(steam|steamwebhelper)$" }, workspace = "un
 -- Screen Share Picker (Float & Pin dialog above Discord)
 hl.window_rule({ match = { class = "hyprland-share-picker" }, float = true, pin = true, center = true })
 
+-- Gromit-MPX Screen Annotation Overlay Rules
+hl.window_rule({
+    match = { class = "[Gg]romit-mpx" },
+    float = true,
+    pin = true,
+    no_blur = true,
+    no_shadow = true,
+    no_anim = true,
+    noborder = true,
+    opaque = true,
+    opacity = "1.0 override 1.0 override",
+})
+
 -- Sleep / Suspend Keybinding: Super + Shift + Z
 hl.bind("SUPER + SHIFT + z", hl.dsp.exec_cmd("systemctl suspend"))
 
@@ -178,6 +191,14 @@ create_bind({ "SUPER + SHIFT + backslash", "SUPER + SHIFT + s", "SUPER + SHIFT +
 
 -- Display Refresh Rate GUI Menu (Super + Shift + R)
 create_bind("SUPER + SHIFT + r", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-refresh-menu"))
+
+-- Gromit-MPX On-Screen Annotation Keybindings
+local gromit_bin = os.getenv("HOME") .. "/.local/bin/gromit-toggle"
+create_bind({ "F9", "SUPER + ALT + g" }, hl.dsp.exec_cmd(gromit_bin .. " toggle"))
+hl.bind("SHIFT + F9", hl.dsp.exec_cmd(gromit_bin .. " clear"))
+hl.bind("F8", hl.dsp.exec_cmd(gromit_bin .. " undo"))
+hl.bind("SHIFT + F8", hl.dsp.exec_cmd(gromit_bin .. " redo"))
+hl.bind("ALT + F9", hl.dsp.exec_cmd(gromit_bin .. " quit"))
 
 -- Crisp rendering for fractional scaling
 hl.config({
