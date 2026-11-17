@@ -12,7 +12,6 @@ hl.window_rule({
     no_blur = true,
     no_shadow = true,
     no_anim = true,
-    no_border = true,
     opaque = true,
     opacity = "1.0 override 1.0 override",
 })
