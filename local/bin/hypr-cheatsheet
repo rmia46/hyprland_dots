@@ -11,8 +11,8 @@ Apps:
 
 Vim Workspace Navigation & Moves:
   Ctrl + Super + L / H       -> Switch to RIGHT / LEFT Workspace (+1 / -1)
-  Alt + Super + L / H        -> SILENT Move window to RIGHT / LEFT Workspace
-  Ctrl + Shift + Super + L/H -> Move window to RIGHT / LEFT Workspace & FOLLOW
+  Shift + Super + L / H      -> Move window to RIGHT / LEFT Workspace & FOLLOW
+  Alt + Super + Left / Right -> SILENT Move window to LEFT / RIGHT Workspace
 
 Active Workspace Cycling:
   Super + Tab                -> Next Active Workspace (+1)
@@ -32,7 +32,7 @@ Desktop Peek & Windows:
 
 Vim-Style Window Focus & Swaps:
   Super + H / J / K / L      -> Focus Window (Left / Down / Up / Right)
-  Super + Shift + H / J / K / L -> Swap/Move Window (Left / Down / Up / Right)
+  Super + Alt + H / J / K / L-> Swap/Move Window (Left / Down / Up / Right)
 
 Screenshots & Recording:
   Super + \ / Print          -> Fullscreen Screenshot (Saved & Copied)
@@ -51,7 +51,7 @@ Launcher & System:
   Super + V                  -> Clipboard History
   Super + .                  -> Emoji Picker
   Super + N                  -> Sidebar & Notification Center
-  Super + Alt + K            -> Toggle All Caelestia Panels
+  Super + Alt + P            -> Toggle All Caelestia Panels
   Super + Escape / Ctrl+Alt+L-> Lock Screen
   Super + Shift + Z          -> Suspend / Sleep PC
   Ctrl + Alt + Del           -> Power & Session Menu

@@ -43,13 +43,13 @@ create_bind({ "SUPER + slash", "SUPER + F1" }, hl.dsp.exec_cmd(os.getenv("HOME")
 hl.bind("CTRL + SUPER + l", hl.dsp.focus({ workspace = "+1" }))
 hl.bind("CTRL + SUPER + h", hl.dsp.focus({ workspace = "-1" }))
 
--- Alt + Super + L / H: Silent move window to Right / Left Workspace
-hl.bind("SUPER + ALT + l", hl.dsp.window.move({ workspace = "+1", follow = false }))
-hl.bind("SUPER + ALT + h", hl.dsp.window.move({ workspace = "-1", follow = false }))
+-- Shift + Super + L / H: Move window with follow to Right / Left Workspace
+hl.bind("SUPER + SHIFT + l", hl.dsp.window.move({ workspace = "+1", follow = true }))
+hl.bind("SUPER + SHIFT + h", hl.dsp.window.move({ workspace = "-1", follow = true }))
 
--- Ctrl + Shift + Super + L / H: Move window with follow to Right / Left Workspace
-hl.bind("CTRL + SUPER + SHIFT + l", hl.dsp.window.move({ workspace = "+1", follow = true }))
-hl.bind("CTRL + SUPER + SHIFT + h", hl.dsp.window.move({ workspace = "-1", follow = true }))
+-- Super + Alt + Arrow Keys: Silent move window to Right / Left Workspace
+hl.bind("SUPER + ALT + Right", hl.dsp.window.move({ workspace = "+1", follow = false }))
+hl.bind("SUPER + ALT + Left", hl.dsp.window.move({ workspace = "-1", follow = false }))
 
 -- Modern MRU Workspace Cycling (Super + Tab / Super + Shift + Tab)
 -- Pressing once toggles between the last 2 workspaces; repeated presses cycle through older ones
@@ -177,11 +177,11 @@ hl.bind("SUPER + l", hl.dsp.focus({ direction = "right" }))
 hl.bind("SUPER + k", hl.dsp.focus({ direction = "up" }))
 hl.bind("SUPER + j", hl.dsp.focus({ direction = "down" }))
 
--- Vim-style Window Swapping / Moving in Current Workspace (Super + Shift + H/J/K/L)
-hl.bind("SUPER + SHIFT + h", hl.dsp.window.move({ direction = "left" }))
-hl.bind("SUPER + SHIFT + l", hl.dsp.window.move({ direction = "right" }))
-hl.bind("SUPER + SHIFT + k", hl.dsp.window.move({ direction = "up" }))
-hl.bind("SUPER + SHIFT + j", hl.dsp.window.move({ direction = "down" }))
+-- Vim-style Window Swapping / Moving in Current Workspace (Super + Alt + H/J/K/L)
+hl.bind("SUPER + ALT + h", hl.dsp.window.move({ direction = "left" }))
+hl.bind("SUPER + ALT + l", hl.dsp.window.move({ direction = "right" }))
+hl.bind("SUPER + ALT + k", hl.dsp.window.move({ direction = "up" }))
+hl.bind("SUPER + ALT + j", hl.dsp.window.move({ direction = "down" }))
 
 -- Fast and robust screenshot keybindings
 local screenshot_bin = os.getenv("HOME") .. "/.local/bin/take-screenshot"
