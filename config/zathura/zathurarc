@@ -1,0 +1,2 @@
+# Copy mouse selections directly to system clipboard (CLIPBOARD / Ctrl+V) instead of PRIMARY
+set selection-clipboard clipboard
