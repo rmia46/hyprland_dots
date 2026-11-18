@@ -12,7 +12,7 @@ Apps:
 Vim Workspace Navigation & Moves:
   Ctrl + Super + L / H       -> Switch to RIGHT / LEFT Workspace (+1 / -1)
   Alt + Super + L / H        -> SILENT Move window to RIGHT / LEFT Workspace
-  Shift + Super + L / H      -> Move window to RIGHT / LEFT Workspace & FOLLOW
+  Ctrl + Shift + Super + L/H -> Move window to RIGHT / LEFT Workspace & FOLLOW
 
 Active Workspace Cycling:
   Super + Tab                -> Next Active Workspace (+1)
@@ -32,7 +32,7 @@ Desktop Peek & Windows:
 
 Vim-Style Window Focus & Swaps:
   Super + H / J / K / L      -> Focus Window (Left / Down / Up / Right)
-  Super + Ctrl + Alt + H/L   -> Swap Window Left / Right
+  Super + Shift + H / J / K / L -> Swap/Move Window (Left / Down / Up / Right)
 
 Screenshots & Recording:
   Super + \ / Print          -> Fullscreen Screenshot (Saved & Copied)
