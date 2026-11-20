@@ -199,6 +199,10 @@ hl.bind("F8", hl.dsp.exec_cmd(gromit_bin .. " undo"))
 hl.bind("SHIFT + F8", hl.dsp.exec_cmd(gromit_bin .. " redo"))
 hl.bind("ALT + F9", hl.dsp.exec_cmd(gromit_bin .. " quit"))
 
+-- KRunner Spotlight / Runner (Alt + Space)
+create_bind("ALT + space", hl.dsp.exec_cmd("qdbus6 org.kde.krunner /App toggleDisplay || krunner"))
+hl.layer_rule({ match = { namespace = "krunner" }, animation = "slide", blur = true })
+
 -- Crisp rendering for fractional scaling
 hl.config({
     xwayland = {
