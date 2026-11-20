@@ -26,6 +26,8 @@ hl.on("hyprland.start", function()
     -- KDE Connect background daemon & tray indicator
     hl.exec_cmd("/usr/lib/kdeconnectd")
     hl.exec_cmd("kdeconnect-indicator")
+    -- Walker Spotlight daemon
+    hl.exec_cmd("walker --gapplication-service")
 end)
 
 -- Graphical Cheatsheet Popup: Super + Slash & Super + F1
@@ -199,9 +201,9 @@ hl.bind("F8", hl.dsp.exec_cmd(gromit_bin .. " undo"))
 hl.bind("SHIFT + F8", hl.dsp.exec_cmd(gromit_bin .. " redo"))
 hl.bind("ALT + F9", hl.dsp.exec_cmd(gromit_bin .. " quit"))
 
--- KRunner Spotlight / Runner (Alt + Space)
-create_bind("ALT + space", hl.dsp.exec_cmd("qdbus6 org.kde.krunner /App toggleDisplay || krunner"))
-hl.layer_rule({ match = { namespace = "krunner" }, animation = "slide", blur = true })
+-- Walker Spotlight Runner (Alt + Space)
+create_bind("ALT + space", hl.dsp.exec_cmd("walker"))
+hl.layer_rule({ match = { namespace = "walker" }, animation = "popin 85%", blur = true })
 
 -- Crisp rendering for fractional scaling
 hl.config({
