@@ -209,3 +209,21 @@ row:selected .item-box {
 .preview-content.aptpackages {
   font-family: monospace;
 }
+
+/* Smooth expansion and collapsing transitions */
+.box-wrapper {
+  transition: all 220ms cubic-bezier(0.05, 0.7, 0.1, 1.0);
+}
+
+.content-container {
+  transition: all 200ms cubic-bezier(0.05, 0.7, 0.1, 1.0);
+}
+
+.scroll {
+  transition: all 200ms cubic-bezier(0.05, 0.7, 0.1, 1.0);
+}
+
+.placeholder {
+  transition: opacity 150ms ease-out;
+}
+
