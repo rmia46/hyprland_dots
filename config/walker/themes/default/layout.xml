@@ -14,10 +14,10 @@
         </style>
         <property name="overflow">hidden</property>
         <property name="orientation">horizontal</property>
-        <property name="valign">center</property>
+        <property name="valign">start</property>
         <property name="halign">center</property>
-        <property name="width-request">600</property>
-        <property name="height-request">570</property>
+        <property name="margin-top">140</property>
+        <property name="width-request">640</property>
         <child>
           <object class="GtkBox" id="Box">
             <style>
