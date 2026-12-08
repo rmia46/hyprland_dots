@@ -7,8 +7,11 @@ sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
 xdg = os.environ.get("XDG_RUNTIME_DIR", "")
 sock_path = f"{xdg}/hypr/{sig}/.socket2.sock"
 hist_file = f"{xdg}/hypr-workspace-mru"
+lock_file = f"{xdg}/hypr-workspace-mru.lock"
 
 def update_history(ws_name):
+    if os.path.exists(lock_file):
+        return
     try:
         ws_id = int(ws_name)
     except ValueError:

@@ -54,25 +54,23 @@ hl.bind("SUPER + ALT + Right", hl.dsp.window.move({ workspace = "+1", follow = f
 hl.bind("SUPER + ALT + Left", hl.dsp.window.move({ workspace = "-1", follow = false }))
 
 -- Modern MRU Workspace Cycling (Super + Tab / Super + Shift + Tab)
--- Pressing once toggles between the last 2 workspaces; repeated presses cycle through older ones
+-- Quick tap (or release Super between presses) toggles strictly between the last 2 workspaces.
+-- Holding Super and pressing Tab multiple times breaks past the top 2 into older workspaces.
+local xdg_runtime = os.getenv("XDG_RUNTIME_DIR") or "/run/user/1000"
+local mru_hist_path = xdg_runtime .. "/hypr-workspace-mru"
+local mru_lock_path = xdg_runtime .. "/hypr-workspace-mru.lock"
+
+-- Clear any stale lock on config load/reload
+os.remove(mru_lock_path)
+
 local cycle_session = {
     active = false,
-    last_press = 0,
     index = 1,
     order = {},
 }
 
-local function get_uptime()
-    local f = io.open("/proc/uptime", "r")
-    if not f then return os.time() end
-    local val = f:read("*number")
-    f:close()
-    return val or os.time()
-end
-
 local function read_mru_history()
-    local xdg = os.getenv("XDG_RUNTIME_DIR") or "/run/user/1000"
-    local f = io.open(xdg .. "/hypr-workspace-mru", "r")
+    local f = io.open(mru_hist_path, "r")
     if not f then return {} end
     local list = {}
     for line in f:lines() do
@@ -83,6 +81,60 @@ local function read_mru_history()
     end
     f:close()
     return list
+end
+
+local function set_mru_lock(locked)
+    if locked then
+        local f = io.open(mru_lock_path, "w")
+        if f then
+            f:write("1")
+            f:close()
+        end
+    else
+        os.remove(mru_lock_path)
+    end
+end
+
+local function commit_mru_order(target_id, start_id)
+    if not target_id or target_id <= 0 or target_id == 99 then return end
+
+    local existing = read_mru_history()
+    local updated = { target_id }
+    local seen = { [target_id] = true }
+
+    if start_id and start_id > 0 and start_id ~= 99 and not seen[start_id] then
+        table.insert(updated, start_id)
+        seen[start_id] = true
+    end
+
+    for _, id in ipairs(existing) do
+        if not seen[id] then
+            table.insert(updated, id)
+            seen[id] = true
+            if #updated >= 15 then break end
+        end
+    end
+
+    local tmp = mru_hist_path .. ".tmp"
+    local f = io.open(tmp, "w")
+    if f then
+        for _, id in ipairs(updated) do
+            f:write(tostring(id) .. "\n")
+        end
+        f:close()
+        os.rename(tmp, mru_hist_path)
+    end
+end
+
+local function finish_cycle_session()
+    if not cycle_session.active then return end
+    local target = cycle_session.order[cycle_session.index]
+    local start_ws = cycle_session.order[1]
+    cycle_session.active = false
+    cycle_session.order = {}
+    cycle_session.index = 1
+    commit_mru_order(target, start_ws)
+    set_mru_lock(false)
 end
 
 local function cycle_active_workspaces(step)
@@ -101,10 +153,7 @@ local function cycle_active_workspaces(step)
         return
     end
 
-    local now = get_uptime()
-    local timeout = 1.0
-
-    if not cycle_session.active or (now - cycle_session.last_press > timeout) then
+    if not cycle_session.active then
         -- Start new cycling session from MRU history
         local raw_mru = read_mru_history()
         local mon = hl.get_active_monitor()
@@ -134,22 +183,29 @@ local function cycle_active_workspaces(step)
             end
         end
 
+        set_mru_lock(true)
         cycle_session.active = true
         cycle_session.order = order
-        -- Single press targets index 2 (the most recently used previous workspace)
-        cycle_session.index = 2
+        -- First Tab targets index 2 (or last if Shift+Tab)
+        local n = #order
+        cycle_session.index = step >= 0 and 2 or n
     else
-        -- Continued quick presses: advance through older workspaces
+        -- Super is still held: advance through older workspaces
         local n = #cycle_session.order
         cycle_session.index = ((cycle_session.index - 1 + step) % n + n) % n + 1
     end
 
-    cycle_session.last_press = now
     local target = cycle_session.order[cycle_session.index]
     if target then
         hl.dispatch(hl.dsp.focus({ workspace = target }))
     end
 end
+
+hl.on("input.keyboard.key", function()
+    if cycle_session.active and not hl.is_key_down("Super_L") and not hl.is_key_down("Super_R") then
+        finish_cycle_session()
+    end
+end)
 
 hl.bind("SUPER + Tab", function() cycle_active_workspaces(1) end)
 hl.bind("SUPER + SHIFT + Tab", function() cycle_active_workspaces(-1) end)
