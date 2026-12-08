@@ -205,6 +205,9 @@ hl.bind("ALT + F9", hl.dsp.exec_cmd(gromit_bin .. " quit"))
 create_bind("ALT + space", hl.dsp.exec_cmd("walker"))
 hl.layer_rule({ match = { namespace = "walker" }, animation = "popin 85%", blur = true })
 
+-- Communication Workspace Toggle (Super + C): open/close special:communication without launching apps
+hl.bind("SUPER + C", hl.dsp.workspace.toggle_special("communication"))
+
 -- Crisp rendering for fractional scaling
 hl.config({
     xwayland = {

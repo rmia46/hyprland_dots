@@ -9,7 +9,7 @@ return {
     kbLock              = { "SUPER + Escape", "CTRL + ALT + l" },
     kbRestoreLock       = "CTRL + ALT + Escape",
     kbShowPanels        = "SUPER + ALT + p",
-    kbCommunicationWs   = "SUPER + C",
+    kbCommunicationWs   = "", -- Overridden in hypr-user.lua to toggle workspace only
     kbSystemMonitorWs   = { "CTRL + SHIFT + Escape", "CTRL + SHIFT + KP_Delete", "CTRL + SHIFT + KP_Decimal" },
     kbScreenshot        = { "Print", "SUPER + F11" },
     kbScreenshotFreeze  = { "SUPER + SHIFT + S", "SUPER + SHIFT + F11" },
