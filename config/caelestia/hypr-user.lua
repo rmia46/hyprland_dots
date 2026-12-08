@@ -69,6 +69,15 @@ local cycle_session = {
     order = {},
 }
 
+local dwell_timer = nil
+
+local function stop_dwell_timer()
+    if dwell_timer then
+        dwell_timer:set_enabled(false)
+        dwell_timer = nil
+    end
+end
+
 local function read_mru_history()
     local f = io.open(mru_hist_path, "r")
     if not f then return {} end
@@ -127,6 +136,7 @@ local function commit_mru_order(target_id, start_id)
 end
 
 local function finish_cycle_session()
+    stop_dwell_timer()
     if not cycle_session.active then return end
     local target = cycle_session.order[cycle_session.index]
     local start_ws = cycle_session.order[1]
@@ -135,6 +145,17 @@ local function finish_cycle_session()
     cycle_session.index = 1
     commit_mru_order(target, start_ws)
     set_mru_lock(false)
+end
+
+local function reset_dwell_timer()
+    stop_dwell_timer()
+    dwell_timer = hl.timer(function()
+        dwell_timer = nil
+        finish_cycle_session()
+    end, { timeout = 2000, type = "oneshot" })
+    if dwell_timer then
+        dwell_timer:set_enabled(true)
+    end
 end
 
 local function cycle_active_workspaces(step)
@@ -198,6 +219,7 @@ local function cycle_active_workspaces(step)
     local target = cycle_session.order[cycle_session.index]
     if target then
         hl.dispatch(hl.dsp.focus({ workspace = target }))
+        reset_dwell_timer()
     end
 end
 
