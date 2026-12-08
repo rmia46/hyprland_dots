@@ -152,7 +152,7 @@ local function reset_dwell_timer()
     dwell_timer = hl.timer(function()
         dwell_timer = nil
         finish_cycle_session()
-    end, { timeout = 2000, type = "oneshot" })
+    end, { timeout = 800, type = "oneshot" })
     if dwell_timer then
         dwell_timer:set_enabled(true)
     end
