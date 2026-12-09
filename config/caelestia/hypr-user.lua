@@ -263,10 +263,10 @@ hl.bind("SUPER + ALT + l", hl.dsp.window.move({ direction = "right" }))
 hl.bind("SUPER + ALT + k", hl.dsp.window.move({ direction = "up" }))
 hl.bind("SUPER + ALT + j", hl.dsp.window.move({ direction = "down" }))
 
--- Fast and robust screenshot keybindings
+-- Fallback screenshot keybindings (backslash only; Print/F11/Super+Shift+S are handled by Caelestia in hypr-vars.lua)
 local screenshot_bin = os.getenv("HOME") .. "/.local/bin/take-screenshot"
-create_bind({ "Print", "SUPER + backslash", "SUPER + F11" }, hl.dsp.exec_cmd(screenshot_bin .. " full"))
-create_bind({ "SUPER + SHIFT + backslash", "SUPER + SHIFT + s", "SUPER + SHIFT + F11" }, hl.dsp.exec_cmd(screenshot_bin .. " region"))
+create_bind("SUPER + backslash", hl.dsp.exec_cmd(screenshot_bin .. " full"))
+create_bind("SUPER + SHIFT + backslash", hl.dsp.exec_cmd(screenshot_bin .. " region"))
 
 -- Display Refresh Rate GUI Menu (Super + Shift + R)
 create_bind("SUPER + SHIFT + r", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-refresh-menu"))
