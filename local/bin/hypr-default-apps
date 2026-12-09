@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+import configparser
+import glob
+import os
+import subprocess
+import sys
+
+CATEGORIES = [
+    (
+        "Images",
+        [
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+            "image/gif",
+            "image/bmp",
+            "image/tiff",
+            "image/svg+xml",
+        ],
+    ),
+    (
+        "Web Browser",
+        [
+            "text/html",
+            "x-scheme-handler/http",
+            "x-scheme-handler/https",
+            "x-scheme-handler/about",
+            "x-scheme-handler/unknown",
+        ],
+    ),
+    ("PDF / Documents", ["application/pdf"]),
+    (
+        "Video",
+        [
+            "video/mp4",
+            "video/x-matroska",
+            "video/webm",
+            "video/x-msvideo",
+            "video/quicktime",
+        ],
+    ),
+    (
+        "Audio",
+        [
+            "audio/mpeg",
+            "audio/flac",
+            "audio/ogg",
+            "audio/wav",
+            "audio/mp4",
+        ],
+    ),
+    (
+        "Text / Code",
+        [
+            "text/plain",
+            "text/markdown",
+            "application/json",
+            "application/xml",
+        ],
+    ),
+    ("File Manager", ["inode/directory"]),
+    (
+        "Archives",
+        [
+            "application/zip",
+            "application/x-tar",
+            "application/gzip",
+            "application/x-7z-compressed",
+            "application/vnd.rar",
+        ],
+    ),
+]
+
+APP_DIRS = [
+    os.path.expanduser("~/.local/share/applications"),
+    "/usr/share/applications",
+]
+
+
+def load_desktop_apps():
+    apps = {}
+    for d in APP_DIRS:
+        for path in sorted(glob.glob(os.path.join(d, "*.desktop"))):
+            desktop_id = os.path.basename(path)
+            if desktop_id in apps:
+                continue
+            cp = configparser.ConfigParser(interpolation=None)
+            try:
+                cp.read(path, encoding="utf-8")
+            except Exception:
+                continue
+            if "Desktop Entry" not in cp:
+                continue
+            entry = cp["Desktop Entry"]
+            if entry.get("NoDisplay", "").lower() == "true":
+                continue
+            if entry.get("Hidden", "").lower() == "true":
+                continue
+            if entry.get("Type", "Application") != "Application":
+                continue
+            name = entry.get("Name")
+            if not name:
+                continue
+            mimes = {
+                m.strip()
+                for m in entry.get("MimeType", "").split(";")
+                if m.strip()
+            }
+            apps[desktop_id] = {
+                "id": desktop_id,
+                "name": name,
+                "mimes": mimes,
+            }
+    return apps
+
+
+def get_default_app(mime):
+    try:
+        out = subprocess.check_output(
+            ["xdg-mime", "query", "default", mime],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        return out
+    except Exception:
+        return ""
+
+
+def walker_dmenu(prompt, lines):
+    proc = subprocess.run(
+        ["walker", "-d", "-p", prompt],
+        input="\n".join(lines),
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        return None
+    choice = proc.stdout.strip()
+    return choice if choice else None
+
+
+def main():
+    apps = load_desktop_apps()
+
+    cat_lines = []
+    cat_map = {}
+    for label, mimes in CATEGORIES:
+        cur_id = get_default_app(mimes[0])
+        cur_name = apps[cur_id]["name"] if cur_id in apps else (cur_id or "unset")
+        line = f"{label:<18} [{cur_name}]"
+        cat_lines.append(line)
+        cat_map[line] = (label, mimes, cur_id)
+
+    selected_cat = walker_dmenu("Default Apps", cat_lines)
+    if not selected_cat or selected_cat not in cat_map:
+        sys.exit(0)
+
+    label, mimes, cur_id = cat_map[selected_cat]
+    mime_set = set(mimes)
+
+    matching = []
+    others = []
+    for desktop_id, info in sorted(apps.items(), key=lambda x: x[1]["name"].lower()):
+        if info["mimes"] & mime_set:
+            matching.append(info)
+        else:
+            others.append(info)
+
+    app_lines = []
+    app_map = {}
+    for info in matching + others:
+        tag = " (current)" if info["id"] == cur_id else ""
+        prefix = "* " if info["mimes"] & mime_set else "  "
+        line = f"{prefix}{info['name']}{tag}  [{info['id']}]"
+        app_lines.append(line)
+        app_map[line] = info
+
+    selected_app = walker_dmenu(f"Default for {label}", app_lines)
+    if not selected_app or selected_app not in app_map:
+        sys.exit(0)
+
+    chosen = app_map[selected_app]
+    subprocess.run(["xdg-mime", "default", chosen["id"], *mimes], check=True)
+    subprocess.run(
+        ["notify-send", "Default Apps", f"{label} -> {chosen['name']}"],
+        stderr=subprocess.DEVNULL,
+    )
+
+
+if __name__ == "__main__":
+    main()
