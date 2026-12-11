@@ -14,6 +14,26 @@ ShellRoot {
 
     property var jobs: []
     readonly property bool hasJobs: jobs.length > 0
+    property bool prevHasJobs: false
+    property bool hiddenByUser: false
+    property bool showCompletionToast: false
+
+    onHasJobsChanged: {
+        if (prevHasJobs && !hasJobs) {
+            if (hiddenByUser) {
+                showCompletionToast = true;
+                completionTimer.restart();
+            }
+            hiddenByUser = false;
+        }
+        prevHasJobs = hasJobs;
+    }
+
+    Timer {
+        id: completionTimer
+        interval: 2500
+        onTriggered: root.showCompletionToast = false
+    }
 
     readonly property int averagePercent: {
         if (!hasJobs) return 0;
@@ -53,6 +73,16 @@ ShellRoot {
             }
         }
         onLoadFailed: root.jobs = []
+    }
+
+    FileView {
+        id: showTriggerFile
+        path: root.runtimeDir + "/live-activity-show"
+        watchChanges: true
+        onFileChanged: {
+            root.hiddenByUser = false;
+            reload();
+        }
     }
 
     FileView {
@@ -156,7 +186,7 @@ ShellRoot {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "live-activity"
 
-        visible: root.hasJobs || container.opacity > 0.01
+        visible: ((root.hasJobs && !root.hiddenByUser) || root.showCompletionToast) || container.opacity > 0.01
 
         MouseArea {
             id: hoverArea
@@ -169,9 +199,9 @@ ShellRoot {
                 anchors.right: parent.right
                 width: hoverArea.containsMouse ? 372 : 148
                 height: hoverArea.containsMouse ? expandedCard.implicitHeight : 8
-                y: hoverArea.containsMouse ? 6 : -1
+                y: hoverArea.containsMouse ? 4 : -1
 
-                opacity: root.hasJobs ? 1.0 : 0.0
+                opacity: ((root.hasJobs && !root.hiddenByUser) || root.showCompletionToast) ? 1.0 : 0.0
 
                 Behavior on width {
                     NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 0.75 }
@@ -243,6 +273,50 @@ ShellRoot {
                         }
                         spacing: 10
 
+                        // Minimal header with Hide button
+                        RowLayout {
+                            Layout.fillWidth: true
+                            visible: root.hasJobs
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: root.showCompletionToast ? "Completed" : "Live Activity"
+                                color: root.hexColor("onSurfaceVariant", "ababab")
+                                font.pixelSize: 11
+                                font.weight: Font.Medium
+                            }
+
+                            Rectangle {
+                                width: 20
+                                height: 20
+                                radius: 10
+                                color: hideMouse.containsMouse ? root.hexColor("surfaceVariant", "252525") : "transparent"
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "—"
+                                    color: root.hexColor("onSurfaceVariant", "ababab")
+                                    font.pixelSize: 11
+                                }
+
+                                MouseArea {
+                                    id: hideMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.hiddenByUser = true
+                                }
+                            }
+                        }
+
+                        Text {
+                            visible: root.showCompletionToast && !root.hasJobs
+                            text: "✓ Task completed"
+                            color: root.hexColor("primary", "c6c6c6")
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+
                         Repeater {
                             model: root.jobs
 
@@ -276,6 +350,71 @@ ShellRoot {
                                         color: root.hexColor("primary", "c6c6c6")
                                         font.pixelSize: 12
                                         font.weight: Font.Bold
+                                    }
+
+                                    // Pause/Resume button
+                                    Rectangle {
+                                        visible: modelData.id !== undefined
+                                        width: 22
+                                        height: 22
+                                        radius: 11
+                                        color: pauseMouse.containsMouse ? root.hexColor("surfaceVariant", "252525") : "transparent"
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: modelData.suspended ? "▶" : "⏸"
+                                            color: root.hexColor("onSurfaceVariant", "ababab")
+                                            font.pixelSize: 10
+                                        }
+
+                                        MouseArea {
+                                            id: pauseMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                const act = modelData.suspended ? "resume" : "pause";
+                                                Quickshell.execDetached([
+                                                    "gdbus", "call", "--session",
+                                                    "--dest", "org.kde.kuiserver",
+                                                    "--object-path", "/JobViewServer",
+                                                    "--method", "org.kde.JobViewServer.ControlJob",
+                                                    String(modelData.id), act
+                                                ]);
+                                            }
+                                        }
+                                    }
+
+                                    // Cancel button
+                                    Rectangle {
+                                        visible: modelData.id !== undefined
+                                        width: 22
+                                        height: 22
+                                        radius: 11
+                                        color: cancelMouse.containsMouse ? root.hexColor("surfaceVariant", "252525") : "transparent"
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: "✕"
+                                            color: root.hexColor("onSurfaceVariant", "ababab")
+                                            font.pixelSize: 11
+                                        }
+
+                                        MouseArea {
+                                            id: cancelMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                Quickshell.execDetached([
+                                                    "gdbus", "call", "--session",
+                                                    "--dest", "org.kde.kuiserver",
+                                                    "--object-path", "/JobViewServer",
+                                                    "--method", "org.kde.JobViewServer.ControlJob",
+                                                    String(modelData.id), "cancel"
+                                                ]);
+                                            }
+                                        }
                                     }
                                 }
 

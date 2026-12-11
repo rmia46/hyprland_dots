@@ -27,6 +27,10 @@ SERVER_XML = '''
       <arg name="capabilities" type="i" direction="in"/>
       <arg name="trackerPath" type="o" direction="out"/>
     </method>
+    <method name="ControlJob">
+      <arg name="jobId" type="u" direction="in"/>
+      <arg name="action" type="s" direction="in"/>
+    </method>
   </interface>
   <interface name="org.kde.kuiserver">
     <method name="requiresJobTracker">
@@ -136,6 +140,33 @@ JOB_NODE = Gio.DBusNodeInfo.new_for_xml(JOB_XML)
 
 job_counter = [0]
 active_jobs = {}
+LIVE_ACTIVITY_FILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "live-activity.json")
+
+
+def sync_live_activity():
+    import json
+    payload = []
+    for job in active_jobs.values():
+        speed_str = ""
+        if job.speed > 0:
+            mb_s = job.speed / (1024 * 1024)
+            speed_str = f"{mb_s:.1f} MB/s" if mb_s >= 0.1 else f"{job.speed / 1024:.0f} KB/s"
+        payload.append({
+            "id": job.job_id,
+            "app": job.app_name,
+            "title": job.description or f"{job.app_name} Operation",
+            "message": job.info_message or "Processing...",
+            "percent": max(0, min(100, int(job.percent))),
+            "speed": speed_str,
+            "suspended": bool(getattr(job, "suspended", False)),
+        })
+    tmp = LIVE_ACTIVITY_FILE + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"jobs": payload}, f)
+        os.replace(tmp, LIVE_ACTIVITY_FILE)
+    except Exception:
+        pass
 session_bus = None
 
 def get_readable_app_name(entry):
@@ -167,6 +198,7 @@ class TrackedJob:
         self.update_notification()
 
     def update_notification(self):
+        sync_live_activity()
         global session_bus
         if not session_bus:
             return
@@ -219,6 +251,7 @@ class TrackedJob:
             print(f"[Bridge] Error sending notification: {e}", file=sys.stderr, flush=True)
 
     def finish(self, err=""):
+        sync_live_activity()
         global session_bus
         if not session_bus:
             return
@@ -302,6 +335,7 @@ def handle_job_call(connection, sender, object_path, interface_name, method_name
         if job:
             job.finish(err)
             del active_jobs[object_path]
+            sync_live_activity()
         invocation.return_value(None)
     elif method_name == "Introspect":
         invocation.return_value(GLib.Variant('(s)', (JOB_XML,)))
@@ -338,6 +372,21 @@ def handle_server_call(connection, sender, object_path, interface_name, method_n
                 None
             )
         invocation.return_value(GLib.Variant('(o)', (job_path,)))
+    elif method_name == "ControlJob":
+        job_id, action = invocation.get_parameters().unpack()
+        sig = {"cancel": "cancelRequested", "pause": "suspendRequested", "resume": "resumeRequested"}.get(action)
+        if sig:
+            for path, job in list(active_jobs.items()):
+                if job.job_id == job_id:
+                    for iface_name in ("org.kde.JobViewV2", "org.kde.JobViewV3"):
+                        connection.emit_signal(None, path, iface_name, sig, None)
+                    if action == "pause":
+                        job.suspended = True
+                    elif action == "resume":
+                        job.suspended = False
+                    sync_live_activity()
+                    break
+        invocation.return_value(None)
     else:
         invocation.return_value(None)
 
