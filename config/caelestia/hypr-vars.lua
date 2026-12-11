@@ -1,7 +1,7 @@
 -- User variable overrides for Caelestia Hyprland
 return {
     -- Default applications
-    fileExplorer        = "dolphin",
+    fileExplorer        = "thunar",
 
     -- Keybind overrides
     kbTerminal          = { "SUPER + T", "SUPER + Return" },

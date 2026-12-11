@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+import re
+import subprocess
+import sys
+
+def get_devices():
+    out = subprocess.check_output(
+        ["kdeconnect-cli", "--list-available"],
+        text=True,
+        stderr=subprocess.DEVNULL,
+    )
+    devices = []
+    for line in out.splitlines():
+        # Format: "- Device Name: <id> (paired and reachable)"
+        m = re.match(r"^-\s+(.+?):\s+(\S+)\s+\(", line.strip())
+        if m:
+            devices.append((m.group(1), m.group(2)))
+    return devices
+
+def main():
+    files = sys.argv[1:]
+    if not files:
+        sys.exit(0)
+
+    devices = get_devices()
+    if not devices:
+        subprocess.run(
+            ["notify-send", "KDE Connect", "No reachable devices found"],
+            stderr=subprocess.DEVNULL,
+        )
+        sys.exit(1)
+
+    if len(devices) == 1:
+        name, dev_id = devices[0]
+    else:
+        lines = [f"{name}  [{dev_id}]" for name, dev_id in devices]
+        proc = subprocess.run(
+            ["walker", "-d", "-p", "Send via KDE Connect"],
+            input="\n".join(lines),
+            text=True,
+            capture_output=True,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            sys.exit(0)
+        choice = proc.stdout.strip()
+        idx = lines.index(choice)
+        name, dev_id = devices[idx]
+
+    for path in files:
+        subprocess.run(["kdeconnect-cli", "-d", dev_id, "--share", path], check=False)
+
+    subprocess.run(
+        ["notify-send", "KDE Connect", f"Sent {len(files)} file(s) to {name}"],
+        stderr=subprocess.DEVNULL,
+    )
+
+if __name__ == "__main__":
+    main()

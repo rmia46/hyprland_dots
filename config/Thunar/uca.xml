@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1710575157271461-1</unique-id>
+	<command>foot -D %f</command>
+	<description>Open the current directory in foot</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>kdeconnect</icon>
+	<name>Send via KDE Connect</name>
+	<submenu></submenu>
+	<unique-id>1710575157271462-2</unique-id>
+	<command>/home/roman/.local/bin/thunar-kdeconnect-send %F</command>
+	<description>Send selected file(s) to a paired KDE Connect device</description>
+	<range></range>
+	<patterns>*</patterns>
+	<other-files/>
+	<image-files/>
+	<audio-files/>
+	<video-files/>
+	<text-files/>
+</action>
+</actions>
