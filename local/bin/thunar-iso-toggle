@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ISO="$1"
+NAME="$(basename "$ISO")"
+
+# Check if this ISO is already attached to a loop device
+LOOP="$(losetup -j "$ISO" -O NAME -n 2>/dev/null | head -n1 || true)"
+
+if [ -n "$LOOP" ]; then
+    # Unmount any mounted partition or the loop device itself, then detach
+    for dev in "${LOOP}"p* "$LOOP"; do
+        [ -b "$dev" ] || continue
+        udisksctl unmount -b "$dev" 2>/dev/null || true
+    done
+    udisksctl loop-delete -b "$LOOP"
+    notify-send -a "Thunar" "ISO Unmounted" "$NAME"
+    exit 0
+fi
+
+# Attach read-only loop device
+if ! OUT="$(udisksctl loop-setup -r -f "$ISO" 2>&1)"; then
+    notify-send -a "Thunar" "ISO Mount Failed" "$OUT"
+    exit 1
+fi
+LOOP="$(printf '%s\n' "$OUT" | grep -oE '/dev/loop[0-9]+' | head -n1 || true)"
+
+if [ -z "$LOOP" ]; then
+    notify-send -a "Thunar" "ISO Mount Failed" "Could not attach loop device for $NAME"
+    exit 1
+fi
+
+sleep 0.4
+
+# Mount first partition if present, otherwise mount the loop device directly
+TARGET="$LOOP"
+if [ -b "${LOOP}p1" ]; then
+    TARGET="${LOOP}p1"
+fi
+
+if MOUNT_OUT="$(udisksctl mount -b "$TARGET" 2>&1)"; then
+    notify-send -a "Thunar" "ISO Mounted" "$MOUNT_OUT"
+    MOUNT_POINT="$(printf '%s\n' "$MOUNT_OUT" | sed -n 's/.* at //p')"
+    if [ -n "$MOUNT_POINT" ] && [ -d "$MOUNT_POINT" ]; then
+        thunar "$MOUNT_POINT" >/dev/null 2>&1 &
+    fi
+else
+    notify-send -a "Thunar" "ISO Attached" "$NAME ($LOOP)"
+fi

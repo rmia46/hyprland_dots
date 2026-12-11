@@ -21,10 +21,21 @@
 	<description>Send selected file(s) to a paired KDE Connect device</description>
 	<range></range>
 	<patterns>*</patterns>
-	<other-files/>
-	<image-files/>
 	<audio-files/>
-	<video-files/>
+	<image-files/>
+	<other-files/>
 	<text-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>media-optical</icon>
+	<name>Mount / Unmount ISO</name>
+	<submenu></submenu>
+	<unique-id>1796999667907578-1</unique-id>
+	<command>/home/roman/.local/bin/thunar-iso-toggle %f</command>
+	<description>Mount or unmount an ISO image</description>
+	<range></range>
+	<patterns>*.iso;*.ISO</patterns>
+	<other-files/>
 </action>
 </actions>
