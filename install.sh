@@ -40,6 +40,13 @@ if [ -d "$REPO_DIR/config/foot" ]; then
     cp -rv "$REPO_DIR/config/foot/"* "$HOME/.config/foot/"
 fi
 
+# 2c2. Live Activity Overlay
+echo "--> Installing live-activity overlay..."
+if [ -d "$REPO_DIR/config/live-activity" ]; then
+    mkdir -p "$HOME/.config/live-activity"
+    cp -rv "$REPO_DIR/config/live-activity/"* "$HOME/.config/live-activity/"
+fi
+
 # 2d. DBus User Services
 echo "--> Installing custom DBus services..."
 if [ -d "$REPO_DIR/local/share/dbus-1/services" ]; then
@@ -87,6 +94,7 @@ if [ -d "$REPO_DIR/systemd/user" ]; then
     systemctl --user enable --now hypr-workspace-history.service 2>/dev/null || true
     systemctl --user enable --now kdeconnect-share-watcher.service 2>/dev/null || true
     systemctl --user enable --now kuiserver-bridge.service 2>/dev/null || true
+    systemctl --user enable --now live-activity.service 2>/dev/null || true
     systemctl --user enable --now firefox-theme-sync.path 2>/dev/null || true
 fi
 

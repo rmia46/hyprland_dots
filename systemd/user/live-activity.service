@@ -1,0 +1,12 @@
+[Unit]
+Description=Live Activity Quickshell Overlay
+After=graphical-session.target kuiserver-bridge.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/quickshell -p %h/.config/live-activity/shell.qml
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
