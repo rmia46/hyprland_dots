@@ -265,7 +265,7 @@ hl.bind("SUPER + ALT + j", hl.dsp.window.move({ direction = "down" }))
 
 -- Screenshot keybindings (Super + F11 saves fullscreen directly to ~/Pictures/Screenshots)
 local screenshot_bin = os.getenv("HOME") .. "/.local/bin/take-screenshot"
-hl.cmd.unbind("SUPER, F11")
+hl.unbind("SUPER + F11")
 create_bind("SUPER + F11", hl.dsp.exec_cmd(screenshot_bin .. " full"))
 create_bind("SUPER + backslash", hl.dsp.exec_cmd(screenshot_bin .. " full"))
 create_bind("SUPER + SHIFT + backslash", hl.dsp.exec_cmd(screenshot_bin .. " region"))
