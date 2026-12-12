@@ -1,0 +1,6 @@
+[Unit]
+Description=Sync Breeze Chameleon Dark folder colors with Caelestia scheme
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sync-folder-colors

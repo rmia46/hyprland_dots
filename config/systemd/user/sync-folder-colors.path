@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch Caelestia scheme.json for folder color sync
+
+[Path]
+PathChanged=%h/.local/state/caelestia/scheme.json
+
+[Install]
+WantedBy=default.target
