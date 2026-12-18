@@ -20,7 +20,7 @@ hl.window_rule({
 hl.bind("SUPER + SHIFT + z", hl.dsp.exec_cmd("systemctl suspend"))
 
 -- Turn Screen Off (DPMS off, no sleep): Super + Alt + Z
-hl.bind("SUPER + ALT + z", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/screen-off"))
+hl.bind("SUPER + ALT + z", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/screen-off"), { release = true })
 
 -- User autostarts and settings for Caelestia Hyprland
 local fn = require("utils.functions")
