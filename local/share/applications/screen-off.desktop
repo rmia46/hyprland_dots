@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Screen Off
+Comment=Turn off display without sleeping (any key or mouse movement wakes it)
+Exec=/home/roman/.local/bin/screen-off
+Icon=video-display
+Terminal=false
+Categories=System;Utility;
+Keywords=dpms;display;monitor;screen;off;blank;

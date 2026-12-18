@@ -19,6 +19,9 @@ hl.window_rule({
 -- Sleep / Suspend Keybinding: Super + Shift + Z
 hl.bind("SUPER + SHIFT + z", hl.dsp.exec_cmd("systemctl suspend"))
 
+-- Turn Screen Off (DPMS off, no sleep): Super + Alt + Z
+hl.bind("SUPER + ALT + z", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/screen-off"))
+
 -- User autostarts and settings for Caelestia Hyprland
 local fn = require("utils.functions")
 
@@ -28,6 +31,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("kdeconnect-indicator")
     -- Walker Spotlight daemon
     hl.exec_cmd("walker --gapplication-service")
+    -- Sync ii-icon-pack colors with Caelestia Material You scheme
+    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/sync-ii-icons.sh")
 end)
 
 -- Graphical Cheatsheet Popup: Super + Slash & Super + F1

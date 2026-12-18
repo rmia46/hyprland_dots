@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Brief delay so releasing the keybind does not immediately re-enable DPMS.
+sleep 0.5
+hyprctl dispatch dpms off
