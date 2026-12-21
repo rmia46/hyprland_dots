@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Default Apps
+Comment=Choose default applications for MIME types
+Exec=/home/roman/.local/bin/hypr-default-apps
+Icon=preferences-desktop-default-applications
+Terminal=false
+Categories=Settings;System;
